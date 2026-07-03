@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>第4课：综合实战 - AI应用</title>
+  <link href="https://fonts.googleapis.cn/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/lesson.css" />
+  <script src="../../js/games.js"></script>
+  <style>
+    /* L4 特有样式 */
+
+    .loop-diagram {
+      display: flex; justify-content: center; gap: 0;
+      margin: 16px 0; flex-wrap: wrap;
+    }
+    .loop-step {
+      display: flex; flex-direction: column; align-items: center;
+      background: var(--paper2); border-radius: 14px;
+      padding: 14px 18px; border: 2px solid var(--rule);
+      min-width: 100px; position: relative;
+    }
+    .loop-step .ls-icon { font-size: 32px; display: block; margin-bottom: 4px; }
+    .loop-step .ls-title { font-weight: 700; color: var(--ink); font-size: 15px; }
+    .loop-step .ls-desc { font-size: 12px; color: var(--ink3); margin-top: 2px; }
+    .loop-step.active { border-color: var(--gold); background: var(--gold-bg); }
+    .loop-arrow {
+      display: flex; align-items: center;
+      font-size: 24px; color: var(--gold); padding: 0 6px;
+    }
+
+    .review-card {
+      background: var(--paper2); border-radius: 14px;
+      padding: 18px; border: 1px solid var(--rule);
+      margin: 12px 0;
+    }
+    .review-card .rc-title {
+      font-size: 16px; font-weight: 700; color: var(--ink);
+      margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+    }
+    .review-card .rc-question {
+      margin-bottom: 10px;
+    }
+    .review-card .rc-question label {
+      display: block; font-size: 14px; font-weight: 600;
+      color: var(--ink2); margin-bottom: 4px;
+    }
+    .review-card .rc-question textarea,
+    .review-card .rc-question input,
+    .review-card .rc-question select {
+      width: 100%; padding: 8px 12px; border-radius: 10px;
+      border: 1px solid var(--rule); font-size: 14px;
+      font-family: var(--font-sans); background: var(--paper);
+      outline: none;
+    }
+    .review-card .rc-question textarea:focus,
+    .review-card .rc-question input:focus,
+    .review-card .rc-question select:focus {
+      border-color: var(--gold);
+    }
+    .review-card .rc-question textarea { min-height: 60px; resize: vertical; }
+
+    .progress-bar {
+      display: flex; gap: 8px; justify-content: center;
+      margin: 16px 0; flex-wrap: wrap;
+    }
+    .progress-step {
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 30px;
+      background: var(--paper2); border: 1px solid var(--rule);
+      font-size: 13px; color: var(--ink3); transition: all 0.3s;
+    }
+    .progress-step.done {
+      background: rgba(46,204,113,0.1); border-color: #27ae60;
+      color: #27ae60;
+    }
+    .progress-step.current {
+      background: var(--gold-bg); border-color: var(--gold);
+      color: var(--gold2); font-weight: 700;
+    }
+
+    .improve-compare {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+      margin: 12px 0;
+    }
+    .improve-col {
+      background: var(--paper2); border-radius: 12px;
+      padding: 14px; border: 1px solid var(--rule);
+    }
+    .improve-col .ic-label {
+      font-size: 12px; font-weight: 600;
+      padding: 2px 10px; border-radius: 20px;
+      display: inline-block; margin-bottom: 6px;
+    }
+    .improve-col .ic-label.old { background: rgba(231,76,60,0.08); color: #c0392b; }
+    .improve-col .ic-label.new { background: rgba(46,204,113,0.1); color: #27ae60; }
+    .improve-col .ic-content {
+      font-size: 14px; color: var(--ink2); line-height: 1.6;
+    }
+
+    .final-showcase {
+      background: linear-gradient(135deg, var(--gold-bg), var(--paper2));
+      border-radius: 16px; padding: 20px; border: 2px solid var(--gold-bd);
+      margin: 12px 0;
+    }
+    .final-showcase .fs-title {
+      font-family: var(--font-serif); font-size: 18px; font-weight: 700;
+      color: var(--ink); text-align: center; margin-bottom: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .improve-compare { grid-template-columns: 1fr; }
+      .loop-diagram { flex-direction: column; align-items: center; }
+      .loop-arrow { transform: rotate(90deg); padding: 4px 0; }
+    }
+    @media (max-width: 768px) {
+      .loop-step { max-width: 100%; }
+      .review-card { padding: 14px; }
+      .review-card textarea { min-height: 60px; }
+    }
+    @media (max-width: 380px) {
+      .review-card { padding: 12px; }
+      .review-card .rc-title { font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="lesson-top">
+      <a href="../../course-detail.html?id=2" class="back-link">← 返回课程</a>
+      <span class="badge">T02 · 第4课</span>
+      <div class="title">🚀 综合实战</div>
+      <a href="index.html" class="btn btn-primary" style="text-decoration:none;font-size:13px;padding:6px 16px;margin-left:auto;">🎮 打开互动游戏</a>
+      <div class="goal">🎯 通过完整的AI辅助学习闭环，综合运用所学AI技能，培养项目管理和迭代优化能力</div>
+    </div>
+
+    <div id="slides">
+
+    <!-- Slide 1：热身 - 回顾所学 -->
+    <div class="slide active" data-slide="0">
+      <div class="lesson-card">
+        <h3>🔄 Part 1：你学会了什么？</h3>
+        <p class="desc">
+          前三节课我们学了：
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;">
+          <div style="background:var(--paper2);border-radius:12px;padding:14px;border:1px solid var(--rule);text-align:center;">
+            <div style="font-size:32px;margin-bottom:4px;">🧠</div>
+            <div style="font-weight:700;color:var(--ink);">第1课：理解AI</div>
+            <div style="font-size:13px;color:var(--ink3);">AI思考原理 + 结构化提示词</div>
+          </div>
+          <div style="background:var(--paper2);border-radius:12px;padding:14px;border:1px solid var(--rule);text-align:center;">
+            <div style="font-size:32px;margin-bottom:4px;">🔍</div>
+            <div style="font-weight:700;color:var(--ink);">第2课：对比评测</div>
+            <div style="font-size:13px;color:var(--ink3);">AI工具评测 + 使用护照</div>
+          </div>
+          <div style="background:var(--paper2);border-radius:12px;padding:14px;border:1px solid var(--rule);text-align:center;grid-column:1/-1;">
+            <div style="font-size:32px;margin-bottom:4px;">📖</div>
+            <div style="font-weight:700;color:var(--ink);">第3课：AI学霸养成</div>
+            <div style="font-size:13px;color:var(--ink3);">AI制定计划 + 多元学习策略</div>
+          </div>
+        </div>
+        <p class="desc">
+          🎯 <b>今天的目标：</b>把所有技能组合起来，完成一个完整的
+          <b>"AI辅助学习周"闭环</b> —— 计划 → 执行 → AI复盘 → 迭代改进！
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 2：新知识 - AI辅助学习闭环 -->
+    <div class="slide" data-slide="1">
+      <div class="lesson-card">
+        <h3>🔄 Part 2：AI辅助学习闭环</h3>
+        <p class="desc">
+          高效的学习不是一次性的，而是一个 <b>不断循环优化</b> 的过程。
+          用AI帮助我们完成这个闭环：
+        </p>
+        <div class="loop-diagram">
+          <div class="loop-step" id="step1">
+            <span class="ls-icon">📋</span>
+            <span class="ls-title">计划</span>
+            <span class="ls-desc">AI帮你制定周计划</span>
+          </div>
+          <span class="loop-arrow">→</span>
+          <div class="loop-step" id="step2">
+            <span class="ls-icon">✏️</span>
+            <span class="ls-title">执行</span>
+            <span class="ls-desc">按计划学习并记录</span>
+          </div>
+          <span class="loop-arrow">→</span>
+          <div class="loop-step" id="step3">
+            <span class="ls-icon">📊</span>
+            <span class="ls-title">AI复盘</span>
+            <span class="ls-desc">分析执行情况</span>
+          </div>
+          <span class="loop-arrow">→</span>
+          <div class="loop-step" id="step4">
+            <span class="ls-icon">🚀</span>
+            <span class="ls-title">迭代</span>
+            <span class="ls-desc">生成改进计划</span>
+          </div>
+        </div>
+        <div class="desc" style="background:var(--gold-bg);border-radius:10px;padding:10px 14px;border:1px solid var(--gold-bd);">
+          <b>💡 核心思想：</b>学习不是一次就能做好的。通过"计划→执行→复盘→改进"的循环，
+          每周都比上周进步一点点！这就像 <b>项目管理</b> 中的"持续改进"理念。
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3：实践 - 制定计划并执行 -->
+    <div class="slide" data-slide="2">
+      <div class="lesson-card">
+        <h3>📋 Part 3：制定你的"AI辅助学习周"计划</h3>
+        <p class="desc">
+          用AI帮你制定一份 <b>一周学习计划</b>，然后记录每天的完成情况。
+        </p>
+        <div class="progress-bar">
+          <span class="progress-step current" id="prog1">📋 计划</span>
+          <span class="progress-step" id="prog2">✏️ 执行</span>
+          <span class="progress-step" id="prog3">📊 复盘</span>
+          <span class="progress-step" id="prog4">🚀 迭代</span>
+        </div>
+        <div class="review-card">
+          <div class="rc-title">📋 我的周学习计划</div>
+          <div class="rc-question">
+            <label>🎯 本周学习目标</label>
+            <input type="text" id="weekGoal" placeholder="例：掌握分数运算、背诵3首古诗" />
+          </div>
+          <div class="rc-question">
+            <label>📚 涉及科目</label>
+            <input type="text" id="weekSubjects" placeholder="例：数学、语文、英语" />
+          </div>
+          <div class="rc-question">
+            <label>⏰ 每天可用学习时间</label>
+            <select id="weekDailyTime">
+              <option value="30分钟">30分钟</option>
+              <option value="1小时" selected>1小时</option>
+              <option value="1.5小时">1.5小时</option>
+              <option value="2小时">2小时</option>
+            </select>
+          </div>
+          <div style="text-align:center;">
+            <button class="btn btn-gold" onclick="saveWeekPlan()">💾 保存计划</button>
+            <button class="btn btn-secondary" onclick="moveToExecute()">下一步 → 执行记录</button>
+          </div>
+          <div id="weekPlanStatus" style="margin-top:8px;font-size:13px;color:var(--ink3);text-align:center;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4：AI复盘 -->
+    <div class="slide" data-slide="3">
+      <div class="lesson-card">
+        <h3>📊 Part 4：AI复盘 — 分析你的学习效果</h3>
+        <p class="desc">
+          一周过去了，让我们用AI来 <b>复盘</b> 你的学习情况！
+          回答以下几个问题，AI会帮你分析：
+        </p>
+        <div class="review-card">
+          <div class="rc-title">📊 学习复盘问卷</div>
+          <div class="rc-question">
+            <label>✅ 本周计划完成了几项？</label>
+            <select id="reviewDone">
+              <option value="全部完成">全部完成</option>
+              <option value="大部分完成（75%）" selected>大部分完成（75%）</option>
+              <option value="一半左右（50%）">一半左右（50%）</option>
+              <option value="很少（25%以下）">很少（25%以下）</option>
+            </select>
+          </div>
+          <div class="rc-question">
+            <label>😊 学习状态如何？</label>
+            <select id="reviewMood">
+              <option value="非常专注">非常专注</option>
+              <option value="比较专注" selected>比较专注</option>
+              <option value="一般">一般</option>
+              <option value="很难集中注意力">很难集中注意力</option>
+            </select>
+          </div>
+          <div class="rc-question">
+            <label>📝 觉得计划合理吗？</label>
+            <select id="reviewReasonable">
+              <option value="很合理，刚好完成">很合理，刚好完成</option>
+              <option value="有点多，赶不上">有点多，赶不上</option>
+              <option value="太少了，可以加量" selected>太少了，可以加量</option>
+              <option value="不合理，需要大改">不合理，需要大改</option>
+            </select>
+          </div>
+          <div class="rc-question">
+            <label>💡 遇到的困难是什么？</label>
+            <textarea id="reviewDifficulty" placeholder="例：数学题太难了、总是想玩手机、不知道怎么复习…"></textarea>
+          </div>
+          <div style="text-align:center;">
+            <button class="btn btn-gold" onclick="doReview()">🤖 AI复盘分析</button>
+          </div>
+        </div>
+        <div id="reviewResult" style="display:none;">
+          <div class="review-card" style="border-color:var(--gold);">
+            <div class="rc-title">🤖 AI复盘的发现</div>
+            <div id="reviewContent" style="font-size:14px;color:var(--ink2);line-height:1.8;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 5：迭代 - 改进计划 -->
+    <div class="slide" data-slide="4">
+      <div class="lesson-card">
+        <h3>🚀 Part 5：迭代改进 — 下周更棒！</h3>
+        <p class="desc">
+          根据AI复盘的发现，制定 <b>改进后的下周计划</b>。
+          对比一下，看看哪里进步了！
+        </p>
+        <div class="improve-compare">
+          <div class="improve-col">
+            <span class="ic-label old">📋 本周计划</span>
+            <div class="ic-content" id="oldPlanDisplay">
+              还没有保存本周计划，请先返回第3步制定计划。
+            </div>
+          </div>
+          <div class="improve-col" style="border-color:var(--gold);background:var(--gold-bg);">
+            <span class="ic-label new">🚀 下周改进版</span>
+            <div class="ic-content" id="newPlanDisplay">
+              根据复盘结果，AI会帮你生成改进版计划。
+            </div>
+          </div>
+        </div>
+        <div style="text-align:center;margin-top:8px;">
+          <button class="btn btn-gold" onclick="generateImprovedPlan()">🚀 生成改进计划</button>
+        </div>
+        <div id="improvedPlanResult" style="display:none;margin-top:12px;">
+          <div class="review-card" style="border-color:#27ae60;background:rgba(46,204,113,0.05);">
+            <div class="rc-title" style="color:#27ae60;">✅ 下周改进计划</div>
+            <div id="improvedPlanContent" style="font-size:14px;color:var(--ink2);line-height:1.8;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 6：小结 - 完整展示 -->
+    <div class="slide" data-slide="5">
+      <div class="lesson-card">
+        <h3>🏆 Part 6：你的"AI辅助学习周"完整方案</h3>
+        <div class="final-showcase">
+          <div class="fs-title">🌟 一周学习优化方案</div>
+          <div style="font-size:14px;color:var(--ink2);line-height:2;">
+            <div><b>📋 计划阶段：</b>用结构化提示词让AI制定周计划</div>
+            <div><b>✏️ 执行阶段：</b>按计划学习，每天记录完成情况</div>
+            <div><b>📊 AI复盘阶段：</b>用AI分析执行效果，发现问题</div>
+            <div><b>🚀 迭代阶段：</b>根据复盘结果，生成改进版计划</div>
+          </div>
+        </div>
+        <h3>🏆 闯关挑战</h3>
+        <p class="desc">检验你的收获！<span class="game-tip">⭐ 拿满分吧</span></p>
+        <div class="game-zone" id="gameSummaryQuiz"></div>
+      </div>
+    </div>
+
+    </div><!-- /slides -->
+
+    <!-- 幻灯片导航 -->
+    <div class="slide-nav">
+      <button id="btnPrev">◀ 上一页</button>
+      <div class="slide-dots" id="slideDots"></div>
+      <span class="slide-counter" id="slideCounter">1 / 6</span>
+      <button id="btnNext">下一页 ▶</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== 周计划保存 =====
+    function saveWeekPlan() {
+      var goal = document.getElementById('weekGoal').value.trim();
+      var subjects = document.getElementById('weekSubjects').value.trim();
+      var dailyTime = document.getElementById('weekDailyTime').value;
+
+      if (!goal || !subjects) {
+        document.getElementById('weekPlanStatus').textContent = '⚠️ 请填写学习目标和科目！';
+        document.getElementById('weekPlanStatus').style.color = '#c0392b';
+        return;
+      }
+
+      var plan = {
+        goal: goal,
+        subjects: subjects,
+        dailyTime: dailyTime,
+        date: new Date().toLocaleDateString()
+      };
+      try {
+        localStorage.setItem('t02_week_plan', JSON.stringify(plan));
+        document.getElementById('weekPlanStatus').textContent = '✅ 计划已保存！目标：' + goal;
+        document.getElementById('weekPlanStatus').style.color = '#27ae60';
+        document.getElementById('oldPlanDisplay').textContent = '🎯 ' + goal + ' | 📚 ' + subjects + ' | ⏰ 每天' + dailyTime;
+      } catch(e) {
+        document.getElementById('weekPlanStatus').textContent = '⚠️ 保存失败';
+        document.getElementById('weekPlanStatus').style.color = '#c0392b';
+      }
+    }
+
+    function moveToExecute() {
+      // Update progress bar
+      document.getElementById('prog1').className = 'progress-step done';
+      document.getElementById('prog2').className = 'progress-step current';
+      document.getElementById('weekPlanStatus').textContent = '✅ 进入执行阶段！记得每天记录学习情况哦！';
+    }
+
+    // ===== AI复盘 =====
+    function doReview() {
+      var done = document.getElementById('reviewDone').value;
+      var mood = document.getElementById('reviewMood').value;
+      var reasonable = document.getElementById('reviewReasonable').value;
+      var difficulty = document.getElementById('reviewDifficulty').value.trim();
+
+      var analysis = '📊 <b>学习复盘报告</b><br><br>';
+      analysis += '📋 <b>完成情况：</b>' + done + '<br>';
+      analysis += '😊 <b>学习状态：</b>' + mood + '<br>';
+      analysis += '📝 <b>计划合理性：</b>' + reasonable + '<br>';
+
+      if (difficulty) {
+        analysis += '💡 <b>主要困难：</b>' + difficulty + '<br>';
+      }
+
+      analysis += '<br>🤖 <b>AI分析建议：</b><br>';
+
+      if (done.indexOf('全部') !== -1 || done.indexOf('大部分') !== -1) {
+        analysis += '✅ 完成度不错！继续保持！';
+        if (reasonable.indexOf('太少') !== -1) {
+          analysis += ' 既然觉得量太少，下周可以适当增加学习内容，挑战自己！';
+        }
+      } else {
+        analysis += '💪 完成度还有提升空间。建议：<br>';
+        analysis += '1️⃣ 把大目标拆成每天的小任务<br>';
+        analysis += '2️⃣ 设置固定的学习时间，养成习惯<br>';
+        analysis += '3️⃣ 用番茄工作法（学25分钟休息5分钟）<br>';
+      }
+
+      if (mood.indexOf('很难') !== -1) {
+        analysis += '<br>🧘 注意力难以集中时，可以尝试：先做5分钟运动，再开始学习；或者换个安静的环境。';
+      }
+
+      if (difficulty) {
+        analysis += '<br>🎯 针对"' + difficulty + '"：可以用第1课学的结构化提示词，让AI帮你分解难点！';
+      }
+
+      analysis += '<br><br>📈 <b>下周改进方向：</b>根据以上分析，调整学习计划，让下周更高效！';
+
+      document.getElementById('reviewContent').innerHTML = analysis;
+      document.getElementById('reviewResult').style.display = 'block';
+
+      // Update progress
+      document.getElementById('prog2').className = 'progress-step done';
+      document.getElementById('prog3').className = 'progress-step current';
+    }
+
+    // ===== 生成改进计划 =====
+    function generateImprovedPlan() {
+      var goal = '';
+      var subjects = '';
+      try {
+        var plan = JSON.parse(localStorage.getItem('t02_week_plan'));
+        if (plan) {
+          goal = plan.goal;
+          subjects = plan.subjects;
+        }
+      } catch(e) {}
+
+      var done = document.getElementById('reviewDone').value;
+      var mood = document.getElementById('reviewMood').value;
+      var difficulty = document.getElementById('reviewDifficulty').value.trim();
+
+      var improved = '🚀 <b>下周改进版学习计划</b><br><br>';
+
+      if (goal) {
+        improved += '🎯 <b>目标：</b>' + goal + '（在上周基础上巩固提升）<br>';
+      }
+      if (subjects) {
+        improved += '📚 <b>科目：</b>' + subjects + '<br>';
+      }
+
+      improved += '<br><b>📅 每日安排建议：</b><br>';
+
+      if (done.indexOf('很少') !== -1) {
+        improved += '1️⃣ 每天减少到30分钟，先培养学习习惯<br>';
+        improved += '2️⃣ 用番茄工作法：15分钟学习 + 5分钟休息<br>';
+        improved += '3️⃣ 每天只专注1个科目，不要贪多<br>';
+      } else if (done.indexOf('一半') !== -1) {
+        improved += '1️⃣ 保持在每天1小时，但换个时间段试试<br>';
+        improved += '2️⃣ 把最难的内容放在精力最好的时候学<br>';
+        improved += '3️⃣ 学完后给自己一个小奖励<br>';
+      } else {
+        improved += '1️⃣ 保持每天' + (document.getElementById('weekDailyTime').value || '1小时') + '学习时长<br>';
+        improved += '2️⃣ 增加拓展内容，挑战更高难度<br>';
+        improved += '3️⃣ 尝试用AI生成趣味练习题，巩固知识<br>';
+      }
+
+      if (difficulty) {
+        improved += '<br><b>🔧 针对困难的改进方案：</b><br>';
+        improved += '• 用结构化提示词让AI详细讲解难点<br>';
+        improved += '• 让AI出3道同类练习题，反复练习<br>';
+        improved += '• 把难点做成闯关游戏，边玩边学<br>';
+      }
+
+      improved += '<br><b>🌟 迭代目标：</b>比上周进步20%！';
+      if (mood.indexOf('非常') !== -1) {
+        improved += ' 保持好状态，可以挑战更多！';
+      } else {
+        improved += ' 调整学习节奏，找到最适合自己的方式。';
+      }
+
+      document.getElementById('improvedPlanContent').innerHTML = improved;
+      document.getElementById('improvedPlanResult').style.display = 'block';
+      document.getElementById('newPlanDisplay').innerHTML = improved.substring(0, 100) + '…';
+
+      // Update progress
+      document.getElementById('prog3').className = 'progress-step done';
+      document.getElementById('prog4').className = 'progress-step current';
+    }
+
+    // ===== 加载已保存的计划 =====
+    function loadWeekPlan() {
+      try {
+        var plan = JSON.parse(localStorage.getItem('t02_week_plan'));
+        if (plan) {
+          document.getElementById('weekGoal').value = plan.goal || '';
+          document.getElementById('weekSubjects').value = plan.subjects || '';
+          document.getElementById('weekDailyTime').value = plan.dailyTime || '1小时';
+          document.getElementById('weekPlanStatus').textContent = '📂 已加载上次保存的计划（' + (plan.date || '') + '）';
+          document.getElementById('weekPlanStatus').style.color = 'var(--ink3)';
+          document.getElementById('oldPlanDisplay').textContent = '🎯 ' + plan.goal + ' | 📚 ' + plan.subjects + ' | ⏰ 每天' + plan.dailyTime;
+        }
+      } catch(e) {}
+    }
+    loadWeekPlan();
+
+    // ===== 幻灯片导航 =====
+    var slides = document.querySelectorAll('.slide');
+    var totalSlides = slides.length;
+    var currentSlide = 0;
+
+    var dotsContainer = document.getElementById('slideDots');
+    for (var i = 0; i < totalSlides; i++) {
+      var dot = document.createElement('div');
+      dot.className = 'slide-dot' + (i === 0 ? ' active' : '');
+      dot.onclick = (function(idx) { return function() { goToSlide(idx); }; })(i);
+      dotsContainer.appendChild(dot);
+    }
+
+    function goToSlide(n) {
+      slides[currentSlide].classList.remove('active');
+      dotsContainer.children[currentSlide].classList.remove('active');
+      currentSlide = n;
+      slides[currentSlide].classList.add('active');
+      dotsContainer.children[currentSlide].classList.add('active');
+      updateNavButtons();
+      document.getElementById('slideCounter').textContent = (currentSlide + 1) + ' / ' + totalSlides;
+    }
+
+    function goSlide(dir) {
+      var n = currentSlide + dir;
+      if (n >= 0 && n < totalSlides) goToSlide(n);
+    }
+
+    function updateNavButtons() {
+      document.getElementById('btnPrev').disabled = currentSlide === 0;
+      document.getElementById('btnNext').disabled = currentSlide === totalSlides - 1;
+    }
+
+    document.getElementById('btnPrev').addEventListener('click', function() { goSlide(-1); });
+    document.getElementById('btnNext').addEventListener('click', function() { goSlide(1); });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); goSlide(1); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); goSlide(-1); }
+    });
+
+    updateNavButtons();
+
+    // ===== 快速问答 =====
+    Game.quickQuiz('gameSummaryQuiz', [
+      {q:'AI辅助学习闭环包含哪四个步骤？', options:['计划→执行→复盘→迭代','学习→考试→休息','输入→处理→输出'], answer:0, feedback:'正确！计划→执行→复盘→迭代', wrongFeedback:'学习闭环是计划、执行、复盘、迭代四个步骤'},
+      {q:'在AI复盘阶段我们可以做什么？', options:['分析学习效果','制定新计划','直接放弃'], answer:0, feedback:'对！复盘就是分析学习效果', wrongFeedback:'复盘阶段我们分析学习效果，找出问题'},
+      {q:'"持续改进"的理念来自什么领域？', options:['体育','项目管理','音乐'], answer:1, feedback:'正确！来自项目管理', wrongFeedback:'持续改进是项目管理中的核心思想'},
+      {q:'迭代改进的目标是什么？', options:['追求完美','每次进步一点点','和别人比较'], answer:1, feedback:'对！每次进步一点点', wrongFeedback:'迭代改进的目标是持续进步，每次比上次更好'},
+    ]);
+  </script>
+  <script src="../../js/courses-data.js"></script>
+  <button class="ai-assist-btn" id="btnAI" title="AI 课程助手">🤖</button>
+<div class="ai-panel hidden" id="aiPanel">
+    <div class="ai-panel-header"><span>🤖 AI 课程助手</span><button class="ai-close" id="btnAIClose">✕</button></div>
+    <div class="ai-messages"><div class="ai-msg ai-msg-bot"><div class="ai-msg-content">👋 你好！我是这门课程的 AI 助手，关于这门课的任何问题都可以问我哦！</div></div></div>
+    <div class="ai-input-row"><input type="text" id="aiInput" placeholder="输入你的问题..." /><button id="btnAISend">发送</button></div>
+</div>
+<script>
+(function(){var b=document.getElementById('btnAI'),p=document.getElementById('aiPanel'),c=document.getElementById('btnAIClose');if(b)b.addEventListener('click',function(){p.classList.toggle('hidden');});if(c)c.addEventListener('click',function(){p.classList.add('hidden');});})();
+</script>
+</body>
+</html>

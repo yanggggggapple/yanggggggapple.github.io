@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>第4课：个性学习智能体 - AI创造</title>
+    <link href="https://fonts.googleapis.cn/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&amp;family=Noto+Serif+SC:wght@500;700;900&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/lesson.css" />
+    <script src="../../js/games.js"></script>
+    <style>
+        /* L4 特有样式 */
+
+        /* 数据展示 */
+        .data-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+            margin: 12px 0;
+        }
+        .data-card {
+            background: var(--paper);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid var(--rule);
+            transition: all 0.2s;
+        }
+        .data-card:hover {
+            border-color: var(--gold-bd);
+            box-shadow: var(--shadow);
+        }
+        .data-card .dc-value {
+            font-family: var(--font-el);
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--gold2);
+        }
+        .data-card .dc-label {
+            font-size: 13px;
+            color: var(--ink2);
+            font-weight: 600;
+            margin-top: 4px;
+        }
+        .data-card .dc-icon { font-size: 28px; }
+
+        /* 科目分析 */
+        .subject-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 12px 0;
+        }
+        .subject-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .subject-row .subj-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink);
+            min-width: 56px;
+        }
+        .subject-row .subj-bar-bg {
+            flex: 1;
+            height: 24px;
+            background: var(--paper2);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--rule);
+        }
+        .subject-row .subj-bar {
+            height: 100%;
+            border-radius: 12px;
+            transition: width 0.8s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #fff;
+            min-width: 30px;
+        }
+        .subject-row .subj-bar.strong {
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+        }
+        .subject-row .subj-bar.medium {
+            background: linear-gradient(90deg, #f39c12, #f1c40f);
+        }
+        .subject-row .subj-bar.weak {
+            background: linear-gradient(90deg, #e74c3c, #e67e22);
+        }
+        .subject-row .subj-score {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ink2);
+            min-width: 40px;
+            text-align: right;
+        }
+
+        /* 智能体构建器 */
+        .builder-section {
+            background: var(--paper2);
+            border-radius: 14px;
+            padding: 16px;
+            border: 1px solid var(--rule);
+            margin: 12px 0;
+        }
+        .builder-section h4 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .builder-section label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink2);
+            margin-bottom: 4px;
+            margin-top: 10px;
+        }
+        .builder-section input, .builder-section textarea, .builder-section select {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--rule);
+            font-size: 14px;
+            font-family: var(--font-sans);
+            outline: none;
+            transition: border-color 0.2s;
+            background: var(--paper);
+            box-sizing: border-box;
+        }
+        .builder-section input:focus, .builder-section textarea:focus, .builder-section select:focus {
+            border-color: var(--gold2);
+        }
+        .builder-section textarea {
+            resize: vertical;
+            min-height: 50px;
+        }
+
+        /* 诊断结果 */
+        .diagnosis-box {
+            background: var(--paper);
+            border-radius: 14px;
+            padding: 16px;
+            border: 1px solid var(--gold-bd);
+            margin: 12px 0;
+        }
+        .diagnosis-box .db-title {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--ink);
+            margin-bottom: 8px;
+        }
+        .diagnosis-box .db-item {
+            padding: 6px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--ink2);
+        }
+
+        /* 功能模块 */
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+            margin: 12px 0;
+        }
+        .module-card {
+            background: var(--paper);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            border: 2px solid var(--rule);
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .module-card:hover {
+            border-color: var(--gold-bd);
+            transform: translateY(-2px);
+        }
+        .module-card.selected {
+            border-color: var(--gold);
+            background: var(--gold-bg);
+        }
+        .module-card .mc-icon { font-size: 32px; }
+        .module-card .mc-title { font-weight: 700; font-size: 13px; color: var(--ink); margin-top: 6px; }
+        .module-card .mc-desc { font-size: 11px; color: var(--ink3); margin-top: 4px; line-height: 1.5; }
+
+        @media (max-width: 500px) {
+            .data-dashboard { grid-template-columns: repeat(2, 1fr); }
+            .module-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .data-dashboard { grid-template-columns: 1fr 1fr; }
+            .data-card { padding: 14px; }
+            .data-card .dc-value { font-size: 24px; }
+            .subject-bars { padding: 14px; }
+        }
+        @media (max-width: 380px) {
+            .data-dashboard { grid-template-columns: 1fr; }
+            .data-card { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+
+        <div class="lesson-top">
+            <a href="../../index.html" class="back-link" style="margin-right:8px;">🏠 首页</a>
+            <a href="../../course-detail.html?id=3" class="back-link">← 返回课程</a>
+            <span class="badge">T03 · 第4课</span>
+            <div class="title">🧠 个性学习智能体</div>
+            <a href="index.html" class="btn btn-primary" style="text-decoration:none;font-size:13px;padding:6px 16px;margin-left:auto;">🎮 打开互动游戏</a>
+            <div class="goal">🎯 学习数据分析和智能体搭建方法，掌握个性化学习诊断和智能体开发能力</div>
+        </div>
+
+        <!-- ===== 幻灯片容器 ===== -->
+        <div id="slides">
+
+        <!-- Slide 1：学习数据分析 -->
+        <div class="slide active" data-slide="0">
+        <div class="lesson-card">
+            <h3>📊 Part 1：学习数据分析</h3>
+            <p class="desc">
+                要打造个性化学习方案，首先要了解自己的学习状况。<b>数据分析</b>能帮我们客观地认识自己的强弱项！
+            </p>
+            <div class="data-dashboard">
+                <div class="data-card">
+                    <div class="dc-icon">📚</div>
+                    <div class="dc-value" id="totalSubjects">6</div>
+                    <div class="dc-label">学习科目</div>
+                </div>
+                <div class="data-card">
+                    <div class="dc-icon">⏱️</div>
+                    <div class="dc-value" id="totalHours">12.5</div>
+                    <div class="dc-label">周均学时 (h)</div>
+                </div>
+                <div class="data-card">
+                    <div class="dc-icon">✅</div>
+                    <div class="dc-value" id="avgAccuracy">78%</div>
+                    <div class="dc-label">平均正确率</div>
+                </div>
+                <div class="data-card">
+                    <div class="dc-icon">📈</div>
+                    <div class="dc-value" id="trendScore">+5%</div>
+                    <div class="dc-label">月度趋势</div>
+                </div>
+            </div>
+
+            <div class="subject-bars">
+                <div class="subject-row">
+                    <span class="subj-name">数学</span>
+                    <div class="subj-bar-bg">
+                        <div class="subj-bar strong" style="width:92%;">92%</div>
+                    </div>
+                    <span class="subj-score">强</span>
+                </div>
+                <div class="subject-row">
+                    <span class="subj-name">语文</span>
+                    <div class="subj-bar-bg">
+                        <div class="subj-bar strong" style="width:85%;">85%</div>
+                    </div>
+                    <span class="subj-score">强</span>
+                </div>
+                <div class="subject-row">
+                    <span class="subj-name">英语</span>
+                    <div class="subj-bar-bg">
+                        <div class="subj-bar medium" style="width:68%;">68%</div>
+                    </div>
+                    <span class="subj-score">中</span>
+                </div>
+                <div class="subject-row">
+                    <span class="subj-name">科学</span>
+                    <div class="subj-bar-bg">
+                        <div class="subj-bar medium" style="width:72%;">72%</div>
+                    </div>
+                    <span class="subj-score">中</span>
+                </div>
+                <div class="subject-row">
+                    <span class="subj-name">历史</span>
+                    <div class="subj-bar-bg">
+                        <div class="subj-bar weak" style="width:45%;">45%</div>
+                    </div>
+                    <span class="subj-score">弱</span>
+                </div>
+                <div class="subject-row">
+                    <span class="subj-name">地理</span>
+                    <div class="subj-bar-bg">
+                        <div class="subj-bar weak" style="width:52%;">52%</div>
+                    </div>
+                    <span class="subj-score">弱</span>
+                </div>
+            </div>
+            <p class="desc">
+                <b>💡 分析：</b>通过数据可以看出，数学和语文是强科，英语和科学有提升空间，历史和地理需要重点加强。
+            </p>
+        </div>
+        </div>
+
+        <!-- Slide 2：个性化诊断 -->
+        <div class="slide" data-slide="1">
+        <div class="lesson-card">
+            <h3>🔍 Part 2：个性化学习诊断</h3>
+            <p class="desc">
+                基于数据分析结果，AI可以为我们生成一份<b>个性化学习诊断</b>，精准定位问题所在。
+            </p>
+            <div class="builder-section">
+                <h4>📋 输入你的学习数据</h4>
+                <label>你的名字</label>
+                <input type="text" id="inputName" value="小创客" oninput="generateDiagnosis()" />
+                <label>强科（用逗号分隔）</label>
+                <input type="text" id="inputStrong" value="数学, 语文" oninput="generateDiagnosis()" />
+                <label>弱科（用逗号分隔）</label>
+                <input type="text" id="inputWeak" value="历史, 地理" oninput="generateDiagnosis()" />
+                <label>每周可用学习时间（小时）</label>
+                <input type="number" id="inputHours" value="10" min="1" max="40" oninput="generateDiagnosis()" />
+                <label>学习目标</label>
+                <select id="inputGoal" onchange="generateDiagnosis()">
+                    <option value="exam">备战考试</option>
+                    <option value="improve" selected>全面提升</option>
+                    <option value="interest">兴趣拓展</option>
+                </select>
+            </div>
+            <div class="diagnosis-box" id="diagnosisResult">
+                <div class="db-title">🤖 AI诊断报告</div>
+                <div class="db-item">👤 <b>小创客</b> 的学习分析</div>
+                <div class="db-item">📊 <b>优势：</b>数学 (92%)、语文 (85%) — 保持即可</div>
+                <div class="db-item">⚠️ <b>待提升：</b>英语 (68%)、科学 (72%) — 每周各加1小时</div>
+                <div class="db-item">🔴 <b>需重点突破：</b>历史 (45%)、地理 (52%) — 建议制定专项计划</div>
+                <div class="db-item">🎯 <b>建议：</b>每天安排30分钟记忆类学习（历史/地理），利用思维导图辅助</div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Slide 3：搭建智能体 -->
+        <div class="slide" data-slide="2">
+        <div class="lesson-card">
+            <h3>🤖 Part 3：用提示词搭建智能体</h3>
+            <p class="desc">
+                现在，我们把诊断结果转化为一个<b>个性学习智能体</b>。智能体的"大脑"就是一段精心设计的<strong>系统提示词</strong>！
+            </p>
+            <div class="builder-section" style="background:rgba(168,85,247,0.04);border-color:rgba(168,85,247,0.2);">
+                <h4>🤖 智能体系统提示词模板</h4>
+                <textarea id="agentPrompt" rows="10" style="font-size:13px;line-height:1.7;font-family:var(--font-sans);" oninput="updateAgentPreview()">你是[姓名]的专属学习智能体。
+你的任务是帮助[姓名]提升学习成绩，提供个性化学习建议。
+
+## 个人信息
+- 姓名：[姓名]
+- 强科：[强科列表]
+- 弱科：[弱科列表]
+- 每周可用时间：[时间]小时
+- 学习目标：[目标]
+
+## 你的能力
+1. 学习诊断：分析学习数据，指出优势和不足
+2. 学习规划：制定每日/每周学习计划
+3. 趣味转化：把枯燥的知识点变成有趣的游戏或故事
+4. 进度追踪：记录学习进度，调整学习策略
+
+## 回答风格
+- 用鼓励的语气，像一位耐心的导师
+- 适当使用表情符号让对话更有趣
+- 给出具体、可操作的建议
+- 每次回答不超过200字</textarea>
+            </div>
+            <p class="desc">
+                <b>💡 关键：</b>系统提示词决定了智能体的"性格"和"能力"。你可以根据自己的需求调整上面的模板！
+            </p>
+        </div>
+        </div>
+
+        <!-- Slide 4：功能模块设计 -->
+        <div class="slide" data-slide="3">
+        <div class="lesson-card">
+            <h3>🧩 Part 4：智能体功能模块</h3>
+            <p class="desc">
+                一个完整的学习智能体包含多个<b>功能模块</b>。点击选择你想加入智能体的功能：
+            </p>
+            <div class="module-grid" id="moduleGrid">
+                <div class="module-card selected" data-module="diagnosis" onclick="toggleModule(this)">
+                    <div class="mc-icon">🔍</div>
+                    <div class="mc-title">学习诊断</div>
+                    <div class="mc-desc">分析强弱科，生成诊断报告</div>
+                </div>
+                <div class="module-card selected" data-module="plan" onclick="toggleModule(this)">
+                    <div class="mc-icon">📅</div>
+                    <div class="mc-title">学习规划</div>
+                    <div class="mc-desc">制定每日/周学习计划</div>
+                </div>
+                <div class="module-card selected" data-module="fun" onclick="toggleModule(this)">
+                    <div class="mc-icon">🎮</div>
+                    <div class="mc-title">趣味转化</div>
+                    <div class="mc-desc">把知识变成游戏和故事</div>
+                </div>
+                <div class="module-card" data-module="quiz" onclick="toggleModule(this)">
+                    <div class="mc-icon">❓</div>
+                    <div class="mc-title">智能测验</div>
+                    <div class="mc-desc">生成知识点测试题</div>
+                </div>
+                <div class="module-card" data-module="track" onclick="toggleModule(this)">
+                    <div class="mc-icon">📈</div>
+                    <div class="mc-title">进度追踪</div>
+                    <div class="mc-desc">记录学习数据，可视化进步</div>
+                </div>
+                <div class="module-card" data-module="encourage" onclick="toggleModule(this)">
+                    <div class="mc-icon">🌟</div>
+                    <div class="mc-title">鼓励系统</div>
+                    <div class="mc-desc">完成目标获得成就徽章</div>
+                </div>
+            </div>
+            <div style="background:var(--paper2);border-radius:12px;padding:14px;border:1px solid var(--rule);margin-top:10px;">
+                <div style="font-size:13px;color:var(--ink2);">
+                    已选择 <b id="moduleCount">3</b> 个模块：<span id="moduleNames">
+                    <span style="color:var(--gold2);font-weight:600;">学习诊断、学习规划、趣味转化</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Slide 5：测试运行 -->
+        <div class="slide" data-slide="4">
+        <div class="lesson-card">
+            <h3>⚡ Part 5：测试运行</h3>
+            <p class="desc">
+                搭建好智能体后，来<b>测试</b>一下它的运行效果吧！试着向你的学习智能体提问：
+            </p>
+            <div class="builder-section">
+                <h4>💬 与学习智能体对话</h4>
+                <div id="chatHistory" style="background:var(--paper);border-radius:10px;padding:12px;min-height:120px;border:1px solid var(--rule);margin-bottom:10px;font-size:14px;line-height:1.7;color:var(--ink2);">
+                    <div style="color:var(--ink3);font-size:13px;">🤖 你的专属学习智能体已上线！试试问：</div>
+                    <div style="color:var(--ink3);font-size:12px;margin-top:4px;">• "帮我制定今天的学习计划"</div>
+                    <div style="color:var(--ink3);font-size:12px;">• "把历史朝代编成一首歌"</div>
+                    <div style="color:var(--ink3);font-size:12px;">• "我的弱科怎么提升？"</div>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <input type="text" id="chatInput" placeholder="输入你的问题..." style="flex:1;padding:10px 14px;border-radius:30px;border:1px solid var(--rule);font-size:14px;outline:none;background:var(--paper);" />
+                    <button onclick="sendChat()" style="padding:10px 20px;border-radius:30px;border:none;background:var(--gold);color:#fff;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;">发送</button>
+                </div>
+            </div>
+            <p class="desc">
+                <b>🎯 最终产出：</b>一个完整的<strong>专属个性化学习智能体</strong>，包含诊断、规划和趣味转化三大核心功能！
+            </p>
+        </div>
+        </div>
+
+        <!-- Slide 6：小结 -->
+        <div class="slide" data-slide="5">
+        <div class="lesson-card">
+            <h3>🏆 闯关挑战</h3>
+            <p class="desc">检验你的收获！<span class="game-tip">⭐ 拿满分吧</span></p>
+            <div class="game-zone" id="gameSummaryQuiz"></div>
+        </div>
+        </div>
+
+        </div><!-- /slides -->
+
+        <!-- 幻灯片导航 -->
+        <div class="slide-nav">
+            <button id="btnPrev" onclick="goSlide(-1)">◀ 上一页</button>
+            <div class="slide-dots" id="slideDots"></div>
+            <span class="slide-counter" id="slideCounter">1 / 6</span>
+            <button id="btnNext" onclick="goSlide(1)">下一页 ▶</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== 幻灯片导航 =====
+        var currentSlide = 0;
+        var totalSlides = document.querySelectorAll('.slide').length;
+
+        function goSlide(dir) {
+            var slides = document.querySelectorAll('.slide');
+            slides[currentSlide].classList.remove('active');
+            currentSlide = Math.min(Math.max(currentSlide + dir, 0), totalSlides - 1);
+            slides[currentSlide].classList.add('active');
+            updateNav();
+        }
+
+        function updateNav() {
+            document.getElementById('slideCounter').textContent = (currentSlide + 1) + ' / ' + totalSlides;
+            document.getElementById('btnPrev').disabled = currentSlide === 0;
+            document.getElementById('btnNext').disabled = currentSlide === totalSlides - 1;
+            var dots = document.getElementById('slideDots');
+            dots.innerHTML = '';
+            for (var i = 0; i < totalSlides; i++) {
+                var d = document.createElement('span');
+                d.className = 'slide-dot' + (i === currentSlide ? ' active' : '');
+                d.onclick = (function(idx) { return function() { goSlide(idx - currentSlide); }; })(i);
+                dots.appendChild(d);
+            }
+        }
+        updateNav();
+
+        // ===== 诊断生成器 =====
+        function generateDiagnosis() {
+            var name = document.getElementById('inputName').value || '学习者';
+            var strong = document.getElementById('inputStrong').value.split(/[,，、\s]+/).filter(function(s) { return s; });
+            var weak = document.getElementById('inputWeak').value.split(/[,，、\s]+/).filter(function(s) { return s; });
+            var hours = document.getElementById('inputHours').value || 10;
+            var goal = document.getElementById('inputGoal').value;
+            var goalMap = { exam: '备战考试', improve: '全面提升', interest: '兴趣拓展' };
+
+            var result = document.getElementById('diagnosisResult');
+            var html = '<div class="db-title">🤖 AI诊断报告</div>';
+            html += '<div class="db-item">👤 <b>' + escapeHTML(name) + '</b> 的学习分析</div>';
+
+            if (strong.length > 0) {
+                html += '<div class="db-item">📊 <b>优势：</b>' + strong.join('、') + ' — 保持即可</div>';
+            }
+            if (weak.length > 0) {
+                html += '<div class="db-item">🔴 <b>需重点突破：</b>' + weak.join('、') + ' — 建议制定专项计划</div>';
+            }
+            html += '<div class="db-item">⏱️ <b>周学时：</b>' + hours + '小时/周，日均约' + Math.round(hours / 7 * 10) / 10 + '小时</div>';
+            html += '<div class="db-item">🎯 <b>目标：</b>' + (goalMap[goal] || '全面提升') + '</div>';
+
+            // 生成建议
+            var suggestions = [];
+            if (weak.length > 0) {
+                suggestions.push('建议每天安排30-40分钟针对 ' + weak[0] + ' 的专项训练');
+            }
+            if (hours > 15) {
+                suggestions.push('学习时间充足，注意劳逸结合，每45分钟休息一次');
+            } else if (hours < 5) {
+                suggestions.push('学习时间偏少，建议适当增加学习时长');
+            }
+            suggestions.push('利用AI工具将薄弱知识点转化为趣味内容，提升学习效率');
+            html += '<div class="db-item">💡 <b>建议：</b>' + suggestions.join('；') + '</div>';
+
+            result.innerHTML = html;
+        }
+
+        // ===== 模块选择 =====
+        var MODULE_LABELS = {
+            diagnosis: '学习诊断',
+            plan: '学习规划',
+            fun: '趣味转化',
+            quiz: '智能测验',
+            track: '进度追踪',
+            encourage: '鼓励系统'
+        };
+
+        function toggleModule(el) {
+            el.classList.toggle('selected');
+            updateModuleDisplay();
+        }
+
+        function updateModuleDisplay() {
+            var selected = document.querySelectorAll('#moduleGrid .module-card.selected');
+            var count = selected.length;
+            document.getElementById('moduleCount').textContent = count;
+            var names = [];
+            selected.forEach(function(m) {
+                names.push('<span style="color:var(--gold2);font-weight:600;">' + MODULE_LABELS[m.dataset.module] + '</span>');
+            });
+            document.getElementById('moduleNames').innerHTML = names.join('、') || '<span style="color:var(--ink3);">暂未选择</span>';
+        }
+
+        // ===== 简单聊天模拟 =====
+        var RESPONSES = {
+            '计划': '📅 好的！根据你的学习数据，我建议：\n1. 早上30分钟背诵历史年代\n2. 下午1小时数学强化训练\n3. 晚上30分钟英语阅读\n每完成一项休息10分钟哦！',
+            '历史': '📜 历史太有趣了！我教你一个记忆法：\n把朝代编成故事 — "夏商周，秦汉晋，隋唐宋元明清"\n跟着我念一遍？也可以用地图时间线来记忆！',
+            '英语': '🌍 英语提升建议：\n1. 每天记10个新单词，用联想记忆法\n2. 看一集英文动画片（开中文字幕）\n3. 用AI对话练习口语，我当你的语伴！',
+            '弱科': '💪 别担心！弱科正是你最大的进步空间。\n我建议：\n1. 找到弱科中你感兴趣的部分\n2. 用思维导图串联知识点\n3. 每天进步一点点！',
+            '数学': '🔢 数学是你的强科！继续保持：\n1. 每天做1-2道挑战题\n2. 尝试教同学解题（教学相长）\n3. 探索数学在生活中的应用',
+            'default': '🤔 很好的问题！让我想想...\n根据你的学习档案，我建议从你感兴趣的方面入手。\n具体来说：\n1. 联系实际生活中的例子\n2. 用AI工具辅助理解和练习\n3. 定期回顾巩固知识点'
+        };
+
+        function sendChat() {
+            var input = document.getElementById('chatInput');
+            var text = input.value.trim();
+            if (!text) return;
+            var history = document.getElementById('chatHistory');
+            // 用户消息
+            history.innerHTML += '<div style="text-align:right;margin:8px 0;"><span style="background:var(--gold);color:#fff;padding:8px 14px;border-radius:14px 14px 4px 14px;display:inline-block;font-size:14px;">' + escapeHTML(text) + '</span></div>';
+
+            // AI回复
+            var reply = RESPONSES.default;
+            for (var key in RESPONSES) {
+                if (key !== 'default' && text.indexOf(key) !== -1) {
+                    reply = RESPONSES[key];
+                    break;
+                }
+            }
+            history.innerHTML += '<div style="margin:8px 0;"><span style="background:var(--paper2);padding:8px 14px;border-radius:14px 14px 14px 4px;display:inline-block;font-size:14px;line-height:1.6;white-space:pre-wrap;">🤖 ' + reply + '</span></div>';
+
+            history.scrollTop = history.scrollHeight;
+            input.value = '';
+            // 限制聊天历史长度
+            while (history.children.length > 12) {
+                history.removeChild(history.firstChild);
+            }
+        }
+
+        // ===== 工具函数 =====
+        function escapeHTML(str) {
+            var div = document.createElement('div');
+            div.appendChild(document.createTextNode(str));
+            return div.innerHTML;
+        }
+
+        // 按 Enter 发送
+        document.addEventListener('DOMContentLoaded', function() {
+            var input = document.getElementById('chatInput');
+            if (input) {
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') sendChat();
+                });
+            }
+        });
+
+    // ===== 快速问答 =====
+    Game.quickQuiz('gameSummaryQuiz', [
+      {q:'打造个性化学习方案首先要做什么？', options:['了解自己的学习状况','直接开始学习','买新教材'], answer:0, feedback:'正确！先了解自己的学习状况', wrongFeedback:'首先要通过数据分析客观认识自己的学习状况'},
+      {q:'智能体的"大脑"是什么？', options:['硬件','系统提示词','学习数据'], answer:1, feedback:'对！系统提示词是智能体的大脑', wrongFeedback:'智能体的大脑是一段精心设计的系统提示词'},
+      {q:'学习智能体核心模块不包括？', options:['学习诊断','游戏娱乐','学习规划'], answer:1, feedback:'正确！游戏娱乐不是核心模块', wrongFeedback:'核心模块是诊断、规划、趣味转化'},
+      {q:'AI诊断报告可以帮助我们？', options:['找到进步空间','替代学习','逃避学习'], answer:0, feedback:'对！帮助我们找到进步空间', wrongFeedback:'AI诊断报告帮我们精准定位问题，找到进步空间'},
+    ]);
+    </script>
+<script src="../../js/courses-data.js"></script>
+<button class="ai-assist-btn" id="btnAI" title="AI 课程助手">🤖</button>
+<div class="ai-panel hidden" id="aiPanel">
+    <div class="ai-panel-header"><span>🤖 AI 课程助手</span><button class="ai-close" id="btnAIClose">✕</button></div>
+    <div class="ai-messages"><div class="ai-msg ai-msg-bot"><div class="ai-msg-content">👋 你好！我是这门课程的 AI 助手，关于这门课的任何问题都可以问我哦！</div></div></div>
+    <div class="ai-input-row"><input type="text" id="aiInput" placeholder="输入你的问题..." /><button id="btnAISend">发送</button></div>
+</div>
+<script>
+(function(){var b=document.getElementById('btnAI'),p=document.getElementById('aiPanel'),c=document.getElementById('btnAIClose');if(b)b.addEventListener('click',function(){p.classList.toggle('hidden');});if(c)c.addEventListener('click',function(){p.classList.add('hidden');});})();
+</script>
+</body>
+</html>

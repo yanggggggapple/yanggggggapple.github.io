@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>第3课：工具链实战 - AI创造</title>
+    <link href="https://fonts.googleapis.cn/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&amp;family=Noto+Serif+SC:wght@500;700;900&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/lesson.css" />
+    <script src="../../js/games.js"></script>
+    <style>
+        /* L3 特有样式 */
+
+        /* 工具链卡片 */
+        .toolchain-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+            margin: 12px 0;
+        }
+        .tc-card {
+            background: var(--paper2);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid var(--rule);
+            transition: all 0.3s;
+            position: relative;
+        }
+        .tc-card:hover {
+            border-color: var(--gold-bd);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+        .tc-card .tc-icon { font-size: 36px; }
+        .tc-card .tc-name { font-weight: 700; font-size: 14px; color: var(--ink); margin-top: 6px; }
+        .tc-card .tc-desc { font-size: 12px; color: var(--ink3); margin-top: 4px; line-height: 1.5; }
+        .tc-card .tc-tag {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 20px;
+            background: var(--gold);
+            color: #fff;
+        }
+
+        /* 项目选择器 */
+        .project-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 12px 0;
+        }
+        .proj-opt {
+            padding: 12px 18px;
+            border-radius: 14px;
+            border: 2px solid var(--rule);
+            background: var(--paper2);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+            font-family: var(--font-sans);
+        }
+        .proj-opt:hover {
+            border-color: var(--gold-bd);
+            background: var(--gold-bg);
+        }
+        .proj-opt.active {
+            border-color: var(--gold);
+            background: var(--gold-bg);
+            box-shadow: 0 0 0 3px var(--gold-bd);
+        }
+        .proj-opt .po-icon { font-size: 32px; }
+        .proj-opt .po-title { font-weight: 700; font-size: 14px; color: var(--ink); margin-top: 4px; }
+        .proj-opt .po-desc { font-size: 12px; color: var(--ink3); margin-top: 2px; }
+
+        /* 工作流步骤 */
+        .flow-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 12px 0;
+            position: relative;
+        }
+        .flow-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            background: var(--paper);
+            border-radius: 12px;
+            padding: 14px 16px;
+            border: 1px solid var(--rule);
+            transition: all 0.2s;
+        }
+        .flow-step:hover {
+            border-color: var(--gold-bd);
+        }
+        .flow-step .fs-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        .flow-step .fs-content { flex: 1; }
+        .flow-step .fs-title { font-weight: 700; font-size: 14px; color: var(--ink); }
+        .flow-step .fs-desc { font-size: 13px; color: var(--ink2); margin-top: 2px; line-height: 1.5; }
+        .flow-step .fs-tools {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+        .flow-step .fs-tools span {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 20px;
+            background: var(--gold-bg);
+            color: var(--gold2);
+        }
+
+        .flow-connector {
+            text-align: center;
+            color: var(--gold2);
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        /* 展示评分表 */
+        .score-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 10px;
+            margin: 12px 0;
+        }
+        .score-item {
+            background: var(--paper2);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid var(--rule);
+        }
+        .score-item .si-score {
+            font-family: var(--font-el);
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--gold2);
+        }
+        .score-item .si-criteria {
+            font-size: 13px;
+            color: var(--ink);
+            font-weight: 600;
+            margin-top: 4px;
+        }
+        .score-item .si-desc {
+            font-size: 11px;
+            color: var(--ink3);
+            margin-top: 2px;
+        }
+
+        @media (max-width: 500px) {
+            .toolchain-grid { grid-template-columns: repeat(2, 1fr); }
+            .project-selector { flex-direction: column; }
+            .score-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .toolchain-grid { grid-template-columns: 1fr 1fr; }
+            .tc-card { padding: 14px; }
+            .project-selector { flex-direction: column; }
+            .proj-opt { max-width: 100%; }
+        }
+        @media (max-width: 380px) {
+            .toolchain-grid { grid-template-columns: 1fr; }
+            .tc-card { padding: 12px; }
+            .tc-card .tc-icon { font-size: 28px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+
+        <div class="lesson-top">
+            <a href="../../index.html" class="back-link" style="margin-right:8px;">🏠 首页</a>
+            <a href="../../course-detail.html?id=3" class="back-link">← 返回课程</a>
+            <span class="badge">T03 · 第3课</span>
+            <div class="title">🔧 工具链实战：微型项目开发</div>
+            <a href="index.html" class="btn btn-primary" style="text-decoration:none;font-size:13px;padding:6px 16px;margin-left:auto;">🎮 打开互动游戏</a>
+            <div class="goal">🎯 学会组合使用多种AI工具完成微型项目，培养产品思维和项目展示能力</div>
+        </div>
+
+        <!-- ===== 幻灯片容器 ===== -->
+        <div id="slides">
+
+        <!-- Slide 1：认识工具链 -->
+        <div class="slide active" data-slide="0">
+        <div class="lesson-card">
+            <h3>🔗 Part 1：什么是AI工具链？</h3>
+            <p class="desc">
+                <b>工具链（Tool Chain）</b>就是把多个AI工具组合起来，让它们协同工作，完成一个靠单一工具无法完成的任务。就像<strong>生产线</strong>上的不同工序！
+            </p>
+            <div class="toolchain-grid">
+                <div class="tc-card">
+                    <div class="tc-icon">💬</div>
+                    <div class="tc-name">对话/文本 AI</div>
+                    <div class="tc-desc">文案生成、故事创作、代码编写</div>
+                    <span class="tc-tag">核心</span>
+                </div>
+                <div class="tc-card">
+                    <div class="tc-icon">🎨</div>
+                    <div class="tc-name">图像生成 AI</div>
+                    <div class="tc-desc">插画、海报、封面、角色设计</div>
+                </div>
+                <div class="tc-card">
+                    <div class="tc-icon">🎵</div>
+                    <div class="tc-name">音乐生成 AI</div>
+                    <div class="tc-desc">背景音乐、音效、主题曲创作</div>
+                </div>
+                <div class="tc-card">
+                    <div class="tc-icon">💻</div>
+                    <div class="tc-name">代码辅助 AI</div>
+                    <div class="tc-desc">网页制作、小工具开发、数据分析</div>
+                </div>
+                <div class="tc-card">
+                    <div class="tc-icon">🎬</div>
+                    <div class="tc-name">视频/多媒体 AI</div>
+                    <div class="tc-desc">视频制作、动画生成、幻灯片</div>
+                </div>
+            </div>
+            <p class="desc">
+                <b>💡 核心思路：</b>选择合适的工具 → 明确输入/输出格式 → 串联成完整工作流 → 产出最终作品
+            </p>
+        </div>
+        </div>
+
+        <!-- Slide 2：项目选择与规划 -->
+        <div class="slide" data-slide="1">
+        <div class="lesson-card">
+            <h3>📋 Part 2：选择你的项目</h3>
+            <p class="desc">
+                每组自主选择一个微型项目，要求使用<b>至少3种AI工具</b>组合完成。点击选择你感兴趣的项目：
+            </p>
+            <div class="project-selector" id="projectSelector">
+                <div class="proj-opt active" data-proj="book" onclick="selectProject(this)">
+                    <div class="po-icon">📖</div>
+                    <div class="po-title">AI绘本</div>
+                    <div class="po-desc">故事 + 插图 + 排版</div>
+                </div>
+                <div class="proj-opt" data-proj="music" onclick="selectProject(this)">
+                    <div class="po-icon">🎵</div>
+                    <div class="po-title">音乐专辑</div>
+                    <div class="po-desc">封面 + 歌曲 + 介绍</div>
+                </div>
+                <div class="proj-opt" data-proj="web" onclick="selectProject(this)">
+                    <div class="po-icon">🌐</div>
+                    <div class="po-title">产品介绍页</div>
+                    <div class="po-desc">文案 + 设计 + 代码</div>
+                </div>
+                <div class="proj-opt" data-proj="video" onclick="selectProject(this)">
+                    <div class="po-icon">🎬</div>
+                    <div class="po-title">短片项目</div>
+                    <div class="po-desc">脚本 + 画面 + 配音</div>
+                </div>
+            </div>
+            <div id="projectWorkflow">
+                <!-- 由 JS 动态渲染 -->
+            </div>
+        </div>
+        </div>
+
+        <!-- Slide 3：AI绘本项目详解 -->
+        <div class="slide" data-slide="2">
+        <div class="lesson-card">
+            <h3>📖 Part 3：案例 — AI绘本创作</h3>
+            <p class="desc">
+                以<b>AI绘本项目</b>为例，看看如何使用工具链完成一个完整作品：
+            </p>
+            <div class="flow-steps">
+                <div class="flow-step">
+                    <div class="fs-num">1</div>
+                    <div class="fs-content">
+                        <div class="fs-title">📝 故事创作</div>
+                        <div class="fs-desc">使用对话AI生成绘本故事大纲和分页文字</div>
+                        <div class="fs-tools"><span>💬 ChatGPT/Claude</span></div>
+                    </div>
+                </div>
+                <div class="flow-connector">⬇</div>
+                <div class="flow-step">
+                    <div class="fs-num">2</div>
+                    <div class="fs-content">
+                        <div class="fs-title">🎨 插图生成</div>
+                        <div class="fs-desc">根据故事分页，用图像AI为每页生成插画</div>
+                        <div class="fs-tools"><span>🎨 Midjourney/DALL·E</span></div>
+                    </div>
+                </div>
+                <div class="flow-connector">⬇</div>
+                <div class="flow-step">
+                    <div class="fs-num">3</div>
+                    <div class="fs-content">
+                        <div class="fs-title">🎵 配乐制作</div>
+                        <div class="fs-desc">用音乐AI为绘本创作背景音乐或主题曲</div>
+                        <div class="fs-tools"><span>🎵 Suno/AIVA</span></div>
+                    </div>
+                </div>
+                <div class="flow-connector">⬇</div>
+                <div class="flow-step">
+                    <div class="fs-num">4</div>
+                    <div class="fs-content">
+                        <div class="fs-title">🖌️ 排版设计</div>
+                        <div class="fs-desc">使用AI辅助设计工具进行图文排版</div>
+                        <div class="fs-tools"><span>💻 Canva AI</span></div>
+                    </div>
+                </div>
+                <div class="flow-connector">⬇</div>
+                <div class="flow-step" style="border-left:4px solid var(--gold2);">
+                    <div class="fs-num" style="background:var(--gold2);">✓</div>
+                    <div class="fs-content">
+                        <div class="fs-title">🎉 完成作品</div>
+                        <div class="fs-desc">输出完整绘本PDF或展示页面，准备公开展示</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Slide 4：项目展示准备 -->
+        <div class="slide" data-slide="3">
+        <div class="lesson-card">
+            <h3>🎤 Part 4：项目公开展示</h3>
+            <p class="desc">
+                公开展示是项目的重要环节。你需要准备一个<b>3-5分钟</b>的展示，让观众了解你的创意和工具链！
+            </p>
+            <div style="background:rgba(98,201,184,0.06);border-radius:14px;padding:16px;border:1px solid var(--gold-bd);margin:12px 0;">
+                <div style="font-weight:700;font-size:15px;color:var(--ink);margin-bottom:10px;">📋 展示框架</div>
+                <ul class="summary-list">
+                    <li><b>1. 项目介绍</b>（30秒）— 你们的项目是什么？为什么选这个主题？</li>
+                    <li><b>2. 工具链设计</b>（1分钟）— 用了哪些AI工具？为什么这样组合？</li>
+                    <li><b>3. 创作过程</b>（1分钟）— 展示关键步骤，分享遇到的挑战和解决方案</li>
+                    <li><b>4. 成果展示</b>（1分钟）— 展示最终作品，让观众体验</li>
+                    <li><b>5. 反思与收获</b>（30秒）— 学到了什么？如果再改进会怎么做？</li>
+                </ul>
+            </div>
+            <div class="score-grid">
+                <div class="score-item">
+                    <div class="si-score">30%</div>
+                    <div class="si-criteria">创意与原创性</div>
+                    <div class="si-desc">项目想法的新颖程度</div>
+                </div>
+                <div class="score-item">
+                    <div class="si-score">30%</div>
+                    <div class="si-criteria">工具链复杂度</div>
+                    <div class="si-desc">使用工具的多样性</div>
+                </div>
+                <div class="score-item">
+                    <div class="si-score">20%</div>
+                    <div class="si-criteria">完成度</div>
+                    <div class="si-desc">作品的完整性和精致度</div>
+                </div>
+                <div class="score-item">
+                    <div class="si-score">20%</div>
+                    <div class="si-criteria">展示表现</div>
+                    <div class="si-desc">表达清晰度和团队配合</div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Slide 5：最佳实践 -->
+        <div class="slide" data-slide="4">
+        <div class="lesson-card">
+            <h3>💡 Part 5：工具链最佳实践</h3>
+            <p class="desc">
+                从经验中学习，以下是一些AI工具链实战的<b>最佳实践</b>：
+            </p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:12px 0;">
+                <div style="background:var(--paper2);border-radius:14px;padding:16px;border:1px solid var(--rule);">
+                    <div style="font-size:24px;">🎯</div>
+                    <div style="font-weight:700;font-size:14px;color:var(--ink);margin-top:6px;">明确目标</div>
+                    <div style="font-size:13px;color:var(--ink2);margin-top:4px;line-height:1.6;">开始前想清楚：最终作品是什么？为谁做？需要哪些模块？</div>
+                </div>
+                <div style="background:var(--paper2);border-radius:14px;padding:16px;border:1px solid var(--rule);">
+                    <div style="font-size:24px;">🔗</div>
+                    <div style="font-weight:700;font-size:14px;color:var(--ink);margin-top:6px;">接口清晰</div>
+                    <div style="font-size:13px;color:var(--ink2);margin-top:4px;line-height:1.6;">每个工具的输入和输出要明确，确保下游工具能直接使用</div>
+                </div>
+                <div style="background:var(--paper2);border-radius:14px;padding:16px;border:1px solid var(--rule);">
+                    <div style="font-size:24px;">🔄</div>
+                    <div style="font-weight:700;font-size:14px;color:var(--ink);margin-top:6px;">迭代优化</div>
+                    <div style="font-size:13px;color:var(--ink2);margin-top:4px;line-height:1.6;">不要追求完美初版，先完成再完善，多次迭代提升质量</div>
+                </div>
+                <div style="background:var(--paper2);border-radius:14px;padding:16px;border:1px solid var(--rule);">
+                    <div style="font-size:24px;">📝</div>
+                    <div style="font-weight:700;font-size:14px;color:var(--ink);margin-top:6px;">记录过程</div>
+                    <div style="font-size:13px;color:var(--ink2);margin-top:4px;line-height:1.6;">记录每次使用的提示词和参数，便于复现和展示</div>
+                </div>
+            </div>
+            <p class="desc">
+                <b>🏆 产出：</b>一个使用至少3种AI工具的完整项目，加上一份公开展示！
+            </p>
+        </div>
+        </div>
+
+        <!-- Slide 6：小结 -->
+        <div class="slide" data-slide="5">
+        <div class="lesson-card">
+            <h3>🏆 闯关挑战</h3>
+            <p class="desc">检验你的收获！<span class="game-tip">⭐ 拿满分吧</span></p>
+            <div class="game-zone" id="gameSummaryQuiz"></div>
+        </div>
+        </div>
+
+        </div><!-- /slides -->
+
+        <!-- 幻灯片导航 -->
+        <div class="slide-nav">
+            <button id="btnPrev" onclick="goSlide(-1)">◀ 上一页</button>
+            <div class="slide-dots" id="slideDots"></div>
+            <span class="slide-counter" id="slideCounter">1 / 6</span>
+            <button id="btnNext" onclick="goSlide(1)">下一页 ▶</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== 幻灯片导航 =====
+        var currentSlide = 0;
+        var totalSlides = document.querySelectorAll('.slide').length;
+
+        function goSlide(dir) {
+            var slides = document.querySelectorAll('.slide');
+            slides[currentSlide].classList.remove('active');
+            currentSlide = Math.min(Math.max(currentSlide + dir, 0), totalSlides - 1);
+            slides[currentSlide].classList.add('active');
+            updateNav();
+        }
+
+        function updateNav() {
+            document.getElementById('slideCounter').textContent = (currentSlide + 1) + ' / ' + totalSlides;
+            document.getElementById('btnPrev').disabled = currentSlide === 0;
+            document.getElementById('btnNext').disabled = currentSlide === totalSlides - 1;
+            var dots = document.getElementById('slideDots');
+            dots.innerHTML = '';
+            for (var i = 0; i < totalSlides; i++) {
+                var d = document.createElement('span');
+                d.className = 'slide-dot' + (i === currentSlide ? ' active' : '');
+                d.onclick = (function(idx) { return function() { goSlide(idx - currentSlide); }; })(i);
+                dots.appendChild(d);
+            }
+        }
+        updateNav();
+
+        // ===== 项目选择器 =====
+        var WORKFLOWS = {
+            book: {
+                icon: '📖',
+                title: 'AI绘本创作',
+                steps: [
+                    { num: '1', title: '故事创作', desc: '用AI生成故事大纲和分页文字', tools: ['💬 对话AI'] },
+                    { num: '2', title: '插图生成', desc: '为每页生成风格统一的插画', tools: ['🎨 图像AI'] },
+                    { num: '3', title: '配乐制作', desc: '创作背景音乐或主题曲', tools: ['🎵 音乐AI'] },
+                    { num: '4', title: '排版设计', desc: '图文排版，生成PDF/展示页', tools: ['💻 设计工具'] },
+                ]
+            },
+            music: {
+                icon: '🎵',
+                title: '音乐专辑',
+                steps: [
+                    { num: '1', title: '专辑概念', desc: '确定专辑主题和曲目风格', tools: ['💬 对话AI'] },
+                    { num: '2', title: '封面设计', desc: '生成专辑封面和宣传物料', tools: ['🎨 图像AI'] },
+                    { num: '3', title: '歌曲创作', desc: '用AI生成多首曲目', tools: ['🎵 音乐AI'] },
+                    { num: '4', title: '介绍文案', desc: '撰写专辑介绍和曲目说明', tools: ['💬 文本AI'] },
+                ]
+            },
+            web: {
+                icon: '🌐',
+                title: '产品介绍页',
+                steps: [
+                    { num: '1', title: '文案撰写', desc: '生成产品描述和宣传文案', tools: ['💬 对话AI'] },
+                    { num: '2', title: '视觉设计', desc: '生成产品图片和界面设计', tools: ['🎨 图像AI'] },
+                    { num: '3', title: '代码实现', desc: '用AI辅助编写HTML/CSS代码', tools: ['💻 代码AI'] },
+                    { num: '4', title: '优化部署', desc: '响应式优化，准备上线', tools: ['💻 代码AI'] },
+                ]
+            },
+            video: {
+                icon: '🎬',
+                title: '短片项目',
+                steps: [
+                    { num: '1', title: '脚本创作', desc: '撰写短片剧本和分镜脚本', tools: ['💬 对话AI'] },
+                    { num: '2', title: '画面生成', desc: '生成关键帧和场景画面', tools: ['🎨 图像AI'] },
+                    { num: '3', title: '配音配乐', desc: '生成旁白配音和背景音乐', tools: ['🎵 音频AI'] },
+                    { num: '4', title: '视频合成', desc: '用AI工具合成完整短片', tools: ['🎬 视频AI'] },
+                ]
+            }
+        };
+
+        function selectProject(el) {
+            document.querySelectorAll('.proj-opt').forEach(function(p) { p.classList.remove('active'); });
+            el.classList.add('active');
+            renderWorkflow(el.dataset.proj);
+        }
+
+        function renderWorkflow(projKey) {
+            var wf = WORKFLOWS[projKey];
+            if (!wf) return;
+            var container = document.getElementById('projectWorkflow');
+            var html = '<div style="margin-top:14px;background:var(--paper2);border-radius:14px;padding:16px;border:1px solid var(--rule);">';
+            html += '<div style="font-weight:700;font-size:16px;color:var(--ink);margin-bottom:10px;">' + wf.icon + ' ' + wf.title + ' — 工具链流程</div>';
+            html += '<div class="flow-steps">';
+            wf.steps.forEach(function(step, i) {
+                html += '<div class="flow-step">';
+                html += '<div class="fs-num">' + step.num + '</div>';
+                html += '<div class="fs-content">';
+                html += '<div class="fs-title">' + step.title + '</div>';
+                html += '<div class="fs-desc">' + step.desc + '</div>';
+                html += '<div class="fs-tools">' + step.tools.map(function(t) { return '<span>' + t + '</span>'; }).join('') + '</div>';
+                html += '</div></div>';
+                if (i < wf.steps.length - 1) {
+                    html += '<div class="flow-connector">⬇</div>';
+                }
+            });
+            html += '<div class="flow-connector" style="font-size:24px;">🎉 完成</div>';
+            html += '</div></div>';
+            container.innerHTML = html;
+        }
+
+        // 初始化渲染默认项目
+        renderWorkflow('book');
+
+    // ===== 快速问答 =====
+    Game.quickQuiz('gameSummaryQuiz', [
+      {q:'什么是AI工具链？', options:['单个AI工具','多个AI工具组合成工作流','物理工具'], answer:1, feedback:'正确！工具链是多个AI工具的组合', wrongFeedback:'工具链就是把多个AI工具组合起来协同工作'},
+      {q:'完成项目至少需要几种AI工具？', options:['1种','2种','3种'], answer:2, feedback:'对！至少需要3种AI工具', wrongFeedback:'要求使用至少3种AI工具协同完成'},
+      {q:'公开展示不包括以下哪项？', options:['项目介绍','技术细节','创作过程'], answer:1, feedback:'正确！公开展示不强调技术细节', wrongFeedback:'展示内容包括项目介绍、工具链设计、创作过程、成果展示和反思'},
+      {q:'以下哪个是工具链最佳实践？', options:['明确目标','只用一个工具','不记录过程'], answer:0, feedback:'对！明确目标是关键', wrongFeedback:'最佳实践包括明确目标、接口清晰、迭代优化、记录过程'},
+    ]);
+    </script>
+<script src="../../js/courses-data.js"></script>
+<button class="ai-assist-btn" id="btnAI" title="AI 课程助手">🤖</button>
+<div class="ai-panel hidden" id="aiPanel">
+    <div class="ai-panel-header"><span>🤖 AI 课程助手</span><button class="ai-close" id="btnAIClose">✕</button></div>
+    <div class="ai-messages"><div class="ai-msg ai-msg-bot"><div class="ai-msg-content">👋 你好！我是这门课程的 AI 助手，关于这门课的任何问题都可以问我哦！</div></div></div>
+    <div class="ai-input-row"><input type="text" id="aiInput" placeholder="输入你的问题..." /><button id="btnAISend">发送</button></div>
+</div>
+<script>
+(function(){var b=document.getElementById('btnAI'),p=document.getElementById('aiPanel'),c=document.getElementById('btnAIClose');if(b)b.addEventListener('click',function(){p.classList.toggle('hidden');});if(c)c.addEventListener('click',function(){p.classList.add('hidden');});})();
+</script>
+</body>
+</html>

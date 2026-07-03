@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>第3课：AI在身边 - AI启蒙</title>
+    <link href="https://fonts.googleapis.cn/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&amp;family=Noto+Serif+SC:wght@500;700;900&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/lesson.css" />
+    <script src="../../js/games.js"></script>
+    <style>
+        .ai-app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 12px 0; }
+        .ai-app-card {
+            background: var(--paper2); border-radius: 14px; padding: 14px 10px;
+            text-align: center; border: 2px solid var(--rule); cursor: pointer;
+            transition: all 0.25s;
+        }
+        .ai-app-card:hover { border-color: var(--gold); transform: translateY(-3px); box-shadow: var(--shadow2); }
+        .ai-app-card .app-icon { font-size: 36px; display: block; margin-bottom: 4px; }
+        .ai-app-card .app-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+        .ai-app-card .app-desc { font-size: 11px; color: var(--ink3); margin-top: 2px; line-height: 1.4; }
+        .ai-app-card .app-badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 20px; background: var(--gold); color: #fff; margin-top: 6px; }
+        .ai-app-card.discovered { border-color: var(--gold); background: var(--gold-bg); opacity: 0.85; }
+
+        .app-detail-box { display: none; padding: 14px; border-radius: 14px; margin-top: 8px; }
+        .app-detail-box.show { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { 0%{opacity:0;transform:translateY(6px)} 100%{opacity:1;transform:translateY(0)} }
+        .app-detail-box .ad-icon { font-size: 36px; display: block; text-align: center; margin-bottom: 4px; }
+        .app-detail-box .ad-title { font-weight: 700; font-size: 15px; text-align: center; margin-bottom: 4px; }
+        .app-detail-box .ad-text { font-size: 13px; line-height: 1.5; color: var(--ink2); }
+
+        .app-detail-box.voice { background: rgba(52,152,219,0.08); border: 2px solid rgba(52,152,219,0.2); }
+        .app-detail-box.face { background: rgba(46,204,113,0.08); border: 2px solid rgba(46,204,113,0.2); }
+        .app-detail-box.recommend { background: rgba(155,89,182,0.08); border: 2px solid rgba(155,89,182,0.2); }
+        .app-detail-box.translate { background: rgba(230,126,34,0.08); border: 2px solid rgba(230,126,34,0.2); }
+        .app-detail-box.nav { background: rgba(46,134,193,0.08); border: 2px solid rgba(46,134,193,0.2); }
+        .app-detail-box.game { background: rgba(231,76,60,0.08); border: 2px solid rgba(231,76,60,0.2); }
+
+        .pref-area { background: var(--paper2); border-radius: 14px; padding: 14px; margin: 10px 0; }
+        .pref-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+        .pref-btn { padding: 10px 18px; border-radius: 30px; border: 2px solid var(--rule); background: var(--paper); font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; font-family: var(--font-sans); color: var(--ink2); }
+        .pref-btn:hover { border-color: var(--gold); background: var(--gold-bg); transform: translateY(-2px); }
+        .pref-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+        .pref-result { display: none; text-align: center; font-size: 14px; min-height: 40px; margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--paper); animation: fadeIn 0.3s ease; }
+        .pref-result.show { display: block; }
+
+        .treasure-step { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 12px 0; }
+        .step-card { flex: 1; min-width: 120px; max-width: 180px; background: var(--paper2); border-radius: 12px; padding: 12px; text-align: center; border: 1px solid var(--rule); }
+        .step-card .step-num { font-size: 22px; font-weight: 700; color: var(--gold2); font-family: var(--font-el); }
+        .step-card .step-icon { font-size: 26px; display: block; margin: 4px 0; }
+        .step-card .step-text { font-size: 12px; color: var(--ink2); }
+
+        .treasure-idea-grid { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 10px 0; }
+        .treasure-idea { padding: 8px 14px; border-radius: 30px; background: var(--paper2); border: 1px solid var(--rule); font-size: 13px; font-weight: 600; color: var(--ink2); cursor: pointer; transition: 0.2s; }
+        .treasure-idea:hover { border-color: var(--gold); background: var(--gold-bg); }
+
+        .outcome-box { background: var(--gold-bg); border-radius: 12px; padding: 14px; text-align: center; border: 1px solid var(--gold-bd); margin-top: 14px; }
+        .outcome-box .oc-label { font-size: 13px; color: var(--ink3); }
+        .outcome-box .oc-value { font-weight: 700; font-size: 16px; color: var(--gold2); }
+
+        #gameContainer1 .game-scorebar { margin-bottom: 10px; }
+        #gameContainer2 .game-scorebar { margin-bottom: 10px; }
+
+        @media (max-width: 500px) {
+            .ai-app-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .treasure-step { flex-direction: column; align-items: stretch; }
+            .step-card { max-width: 100%; }
+        }
+        @media (max-width: 380px) {
+            .ai-app-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="lesson-top">
+            <a href="../../course-detail.html?id=1" class="back-link">← 返回课程</a>
+            <span class="badge">T01 · 第3课</span>
+            <div class="title">🔍 AI在身边</div>
+            <a href="index.html" class="btn btn-primary" style="text-decoration:none;font-size:13px;padding:6px 16px;margin-left:auto;">🎮 互动游戏</a>
+            <div class="goal">🎯 认识生活中的AI应用，感受AI的魅力</div>
+        </div>
+
+        <div id="slides">
+
+        <!-- Slide 0：AI应用探索（游戏位2 - 卡片探索） -->
+        <div class="slide active" data-slide="0">
+        <div class="lesson-card">
+            <h3>🔎 Part 1：AI在哪里？</h3>
+            <p class="desc">点击卡片，认识身边的AI应用！<br/>看看你能发现几个？</p>
+            <div id="appScoreBar" style="margin-bottom:8px;"></div>
+            <div class="ai-app-grid" id="aiAppGrid"></div>
+            <div class="app-detail-box" id="appDetail"></div>
+        </div>
+        </div>
+
+        <!-- Slide 1：语音助手体验 -->
+        <div class="slide" data-slide="1">
+        <div class="lesson-card">
+            <h3>🗣️ Part 2：语音助手大揭秘</h3>
+            <p class="desc">
+                Siri、小爱同学、天猫精灵——<b>语音AI助手</b>！<br/>
+                它们能听懂你的话，帮你做事。
+            </p>
+            <div style="text-align:center;padding:14px;background:var(--paper2);border-radius:14px;margin:10px 0;">
+                <div style="font-size:48px;margin-bottom:6px;">📱</div>
+                <div style="font-size:15px;font-weight:700;color:var(--ink);">你对语音助手了解多少？</div>
+            </div>
+            <div id="voiceQuiz" style="max-width:400px;margin:0 auto;">
+                <div style="font-weight:700;font-size:15px;text-align:center;margin-bottom:10px;" id="voiceQText">语音助手能做什么？</div>
+                <div style="display:flex;flex-direction:column;gap:6px;" id="voiceOptions"></div>
+                <div id="voiceFeedback" style="text-align:center;font-size:14px;min-height:24px;margin-top:8px;"></div>
+                <div style="text-align:center;margin-top:8px;">
+                    <button class="btn btn-secondary" onclick="resetVoiceQuiz()">🔄 下一题</button>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Slide 2：AI的"眼睛"（游戏位1 - quickQuiz） -->
+        <div class="slide" data-slide="2">
+        <div class="lesson-card">
+            <h3>👁️ Part 3：AI的"眼睛"挑战</h3>
+            <p class="desc">AI没有真眼睛，但它能"看"懂图片！<span class="game-tip">🎯 来挑战</span></p>
+            <div class="game-zone" id="gameContainer1"></div>
+        </div>
+        </div>
+
+        <!-- Slide 3：推荐算法 + 模拟器（游戏位2 - 推荐游戏） -->
+        <div class="slide" data-slide="3">
+        <div class="lesson-card">
+            <h3>🎯 Part 4：AI推荐</h3>
+            <p class="desc">
+                抖音知道你爱看什么，淘宝推荐你喜欢的玩具——<b>推荐算法</b>！<br/>
+                AI记住你的喜好，推荐你喜欢的内容。
+            </p>
+            <div class="pref-area">
+                <div style="font-weight:700;font-size:15px;margin-bottom:8px;">🎮 选一个你喜欢的主题：</div>
+                <div class="pref-btns" id="prefBtns">
+                    <button class="pref-btn" style="border-color:rgba(231,76,60,0.3);color:#e74c3c;" onclick="choosePref('恐龙')">🦕 恐龙</button>
+                    <button class="pref-btn" style="border-color:rgba(52,152,219,0.3);color:#2980b9;" onclick="choosePref('宇宙')">🚀 宇宙</button>
+                    <button class="pref-btn" style="border-color:rgba(46,204,113,0.3);color:#27ae60;" onclick="choosePref('海洋')">🐠 海洋</button>
+                    <button class="pref-btn" style="border-color:rgba(155,89,182,0.3);color:#8e44ad;" onclick="choosePref('童话')">🧚 童话</button>
+                </div>
+                <div class="pref-result" id="prefResult"></div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Slide 4：创作AI藏宝图 -->
+        <div class="slide" data-slide="4">
+        <div class="lesson-card">
+            <h3>🗺️ Part 5：创作AI藏宝图</h3>
+            <p class="desc">用AI制作一张属于自己的<b>"AI藏宝图"</b>！🎨</p>
+            <div class="treasure-step">
+                <div class="step-card"><div class="step-num">1</div><span class="step-icon">💡</span><div class="step-text">想一个宝藏主题</div></div>
+                <div class="step-card"><div class="step-num">2</div><span class="step-icon">✏️</span><div class="step-text">告诉AI你的想法</div></div>
+                <div class="step-card"><div class="step-num">3</div><span class="step-icon">🎨</span><div class="step-text">添加喜欢的元素</div></div>
+                <div class="step-card"><div class="step-num">4</div><span class="step-icon">📤</span><div class="step-text">展示分享！</div></div>
+            </div>
+            <p class="desc" style="text-align:center;margin-top:8px;">试试这些主题：</p>
+            <div class="treasure-idea-grid">
+                <span class="treasure-idea" onclick="useTreasureIdea(this)">🏴‍☠️ 海盗岛藏宝图</span>
+                <span class="treasure-idea" onclick="useTreasureIdea(this)">🚀 太空星球宝藏图</span>
+                <span class="treasure-idea" onclick="useTreasureIdea(this)">🧙 魔法城堡藏宝图</span>
+                <span class="treasure-idea" onclick="useTreasureIdea(this)">🐉 恐龙世界藏宝图</span>
+                <span class="treasure-idea" onclick="useTreasureIdea(this)">🧜 海底寻宝路线图</span>
+            </div>
+            <div id="treasureInput" style="margin-top:10px;display:none;">
+                <textarea id="treasurePrompt" style="width:100%;min-height:60px;padding:10px;border-radius:12px;border:2px solid var(--rule);font-size:14px;font-family:var(--font-sans);background:var(--paper);" placeholder="描述你想创作的藏宝图..."></textarea>
+                <div style="text-align:center;margin-top:6px;font-size:13px;color:var(--ink3);">🤖 用AI画出藏宝图，贴在展示墙上！</div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Slide 5：小结（游戏位3 - summaryQuiz） -->
+        <div class="slide" data-slide="5">
+        <div class="lesson-card">
+            <h3>📝 Part 6：🏆 闯关挑战</h3>
+            <p class="desc">检验你的收获！<span class="game-tip">⭐ 拿满分吧</span></p>
+            <div class="game-zone" id="gameContainer2"></div>
+            <div class="outcome-box" style="margin-top:14px;">
+                <div class="oc-label">📦 <b>本课成果物：</b></div>
+                <div class="oc-value">AI藏宝图展示作品</div>
+                <div style="font-size:13px;color:var(--ink3);margin-top:4px;">把藏宝图展示给大家，讲讲你的宝藏故事！</div>
+            </div>
+        </div>
+        </div>
+
+        </div><!-- /slides -->
+
+        <div class="slide-nav">
+            <button id="btnPrev" >◀ 上一页</button>
+            <div class="slide-dots" id="slideDots"></div>
+            <span class="slide-counter" id="slideCounter">1 / 6</span>
+            <button id="btnNext" >下一页 ▶</button>
+        </div>
+    </div>
+
+    <script>
+        // ================================================================
+        //  幻灯片导航
+        // ================================================================
+        var slides = document.querySelectorAll(".slide");
+        var totalSlides = slides.length;
+        var currentSlide = 0;
+        var dotsContainer = document.getElementById("slideDots");
+        for (var i = 0; i < totalSlides; i++) {
+            (function(idx){
+                var dot = document.createElement("div");
+                dot.className = "slide-dot" + (idx === 0 ? " active" : "");
+                dot.addEventListener("click", function() { goToSlide(idx); });
+                dotsContainer.appendChild(dot);
+            })(i);
+        }
+        function goToSlide(n) {
+            if (n < 0 || n >= totalSlides) return;
+            slides[currentSlide].classList.remove("active");
+            dotsContainer.children[currentSlide].classList.remove("active");
+            currentSlide = n;
+            slides[currentSlide].classList.add("active");
+            dotsContainer.children[currentSlide].classList.add("active");
+            document.getElementById("btnPrev").disabled = currentSlide === 0;
+            document.getElementById("btnNext").disabled = currentSlide === totalSlides - 1;
+            document.getElementById("slideCounter").textContent = (currentSlide+1) + " / " + totalSlides;
+        }
+        document.getElementById("btnPrev").addEventListener("click", function() { goToSlide(currentSlide - 1); });
+        document.getElementById("btnNext").addEventListener("click", function() { goToSlide(currentSlide + 1); });
+        document.addEventListener("keydown", function(e) {
+            if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); goToSlide(currentSlide + 1); }
+            if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); goToSlide(currentSlide - 1); }
+        });
+        goToSlide(0);
+    </script>
+    <script src="../../js/courses-data.js"></script>
+
+    <!-- AI 课程助手 -->
+    <button class="ai-assist-btn" id="btnAI" title="AI 课程助手">🤖</button>
+    <div class="ai-panel hidden" id="aiPanel">
+        <div class="ai-panel-header">
+            <span>🤖 AI 课程助手</span>
+            <button class="ai-close" id="btnAIClose">✕</button>
+        </div>
+        <div class="ai-messages" id="aiMessages">
+            <div class="ai-msg ai-msg-bot">
+                <div class="ai-msg-content">👋 你好！关于这节课的任何问题都可以问我哦！</div>
+            </div>
+        </div>
+        <div class="ai-input-row">
+            <input type="text" id="aiInput" placeholder="输入你的问题..." />
+            <button id="btnAISend">发送</button>
+        </div>
+    </div>
+    <script>
+    (function() {
+        var course = coursesData.find(function(c) { return c.code === 'T01'; });
+        var lesson = course.lessons[2];
+        var ageLabel = {'5-8':'5-8岁','9-12':'9-12岁','13+':'13岁+'}[course.ageGroup] || course.ageGroup;
+        var careerMap = {'R':'🔧 现实型','I':'🔬 研究型','A':'🎨 艺术型','S':'🤝 社会型','E':'📈 企业型','C':'📋 常规型'};
+        var careerLabel = careerMap[course.career] || course.career;
+        var sysCtx = '你是"AI智能体·成长营"的课程助手。你正在帮助用户了解一节具体的课程。\n【所属课程】\n- 课程名称：' + course.title + '\n- 编号：' + course.code + '\n- 年龄：' + ageLabel + '\n- 类型：' + careerLabel + '\n- 简介：' + course.desc + '\n- 知识点：' + course.knowledge.join('、') + '\n\n【当前课时】\n- 第' + lesson.num + '课：' + lesson.topic + '\n- 目标：' + lesson.goal + '\n- 成果物：' + lesson.outcome + '\n\n用亲切耐心的语气回答，简短清晰，使用emoji。';
+
+        var panel = document.getElementById('aiPanel');
+        var btnAI = document.getElementById('btnAI');
+        var btnClose = document.getElementById('btnAIClose');
+        var messages = document.getElementById('aiMessages');
+        var input = document.getElementById('aiInput');
+        var btnSend = document.getElementById('btnAISend');
+        var isWaiting = false;
+
+        function addMsg(text, isUser) {
+            var div = document.createElement('div');
+            div.className = 'ai-msg ' + (isUser ? 'ai-msg-user' : 'ai-msg-bot');
+            div.innerHTML = '<div class="ai-msg-avatar">' + (isUser ? '🧑' : '🤖') + '</div><div class="ai-msg-content">' + text.replace(/\n/g, '<br>') + '</div>';
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function sendMsg() {
+            var text = input.value.trim();
+            if (!text || isWaiting) return;
+            input.value = '';
+            addMsg(text, true);
+            isWaiting = true;
+            btnSend.disabled = true;
+            input.disabled = true;
+            var ld = document.createElement('div');
+            ld.className = 'ai-msg ai-msg-bot';
+            ld.id = 'aiLoading';
+            ld.innerHTML = '<div class="ai-msg-avatar">🤖</div><div class="ai-msg-content">⏳ 思考中...</div>';
+            messages.appendChild(ld);
+            messages.scrollTop = messages.scrollHeight;
+            fetch('/api/ai/chat', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ messages: [{ role: 'user', content: sysCtx + '\n\n用户提问：' + text }] })
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                var l = document.getElementById('aiLoading'); if (l) l.remove();
+                if (data.success && data.reply) addMsg(data.reply, false);
+                else addMsg('😅 我暂时无法回答，请稍后再试。', false);
+                isWaiting = false; btnSend.disabled = false; input.disabled = false; input.focus();
+            })
+            .catch(function() {
+                var l = document.getElementById('aiLoading'); if (l) l.remove();
+                addMsg('😅 连接出问题了，请稍后再试。', false);
+                isWaiting = false; btnSend.disabled = false; input.disabled = false;
+            });
+        }
+
+        btnAI.addEventListener('click', function() { panel.classList.toggle('hidden'); if (!panel.classList.contains('hidden')) input.focus(); });
+        btnClose.addEventListener('click', function() { panel.classList.add('hidden'); });
+        btnSend.addEventListener('click', sendMsg);
+        input.addEventListener('keydown', function(e) { if (e.key === 'Enter') sendMsg(); });
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>第4课：AI学习搭档 - AI启蒙</title>
+    <link href="https://fonts.googleapis.cn/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&amp;family=Noto+Serif+SC:wght@500;700;900&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/lesson.css" />
+    <script src="../../js/games.js"></script>
+    <style>
+        .method-grid { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 12px 0; }
+        .method-card {
+            flex: 1; min-width: 140px; max-width: 200px;
+            background: var(--paper2); border-radius: 14px; padding: 16px 12px;
+            text-align: center; border: 2px solid var(--rule); transition: all 0.25s;
+            cursor: pointer;
+        }
+        .method-card:hover { border-color: var(--gold); transform: translateY(-3px); box-shadow: var(--shadow2); }
+        .method-card .m-icon { font-size: 36px; display: block; margin-bottom: 4px; }
+        .method-card .m-title { font-weight: 700; font-size: 14px; color: var(--ink); }
+        .method-card .m-desc { font-size: 12px; color: var(--ink3); margin-top: 2px; }
+        .method-card .m-badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 20px; margin-top: 6px; font-weight: 600; }
+        .method-card.preview .m-badge { background: rgba(52,152,219,0.15); color: #2980b9; }
+        .method-card.review .m-badge { background: rgba(46,204,113,0.15); color: #27ae60; }
+        .method-card.test .m-badge { background: rgba(155,89,182,0.15); color: #8e44ad; }
+        .method-card.track .m-badge { background: rgba(230,126,34,0.15); color: #d35400; }
+
+        .method-detail { display: none; padding: 16px; border-radius: 14px; margin-top: 10px; }
+        .method-detail.show { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { 0%{opacity:0;transform:translateY(6px)} 100%{opacity:1;transform:translateY(0)} }
+        .method-detail .md-icon { font-size: 36px; display: block; text-align: center; }
+        .method-detail .md-title { font-weight: 700; font-size: 15px; text-align: center; margin: 4px 0 8px; }
+        .method-detail .md-text { font-size: 14px; line-height: 1.6; color: var(--ink2); }
+
+        /* 预习生成问题 */
+        .question-gen-area { background: var(--paper2); border-radius: 14px; padding: 14px; margin: 10px 0; text-align: center; }
+        .question-gen-area .qg-topic { font-size: 18px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+        .qg-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 8px 0; }
+        .qg-btns button { padding: 8px 16px; border-radius: 30px; border: 1px solid var(--rule); background: var(--paper); font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; font-family: var(--font-sans); color: var(--ink2); }
+        .qg-btns button:hover { border-color: var(--gold); background: var(--gold-bg); }
+        .qg-result { min-height: 40px; padding: 10px; border-radius: 10px; background: var(--paper); font-size: 14px; line-height: 1.6; margin-top: 8px; display: none; }
+
+        /* 故事顺口溜 */
+        .story-area { background: var(--paper2); border-radius: 14px; padding: 14px; margin: 10px 0; }
+        .story-area textarea { width: 100%; min-height: 60px; padding: 10px; border-radius: 10px; border: 2px solid var(--rule); font-size: 14px; font-family: var(--font-sans); background: var(--paper); resize: vertical; }
+        .story-area textarea:focus { border-color: var(--gold); outline: none; }
+
+        /* 自测题 */
+        .quiz-gen { background: var(--paper2); border-radius: 14px; padding: 14px; margin: 10px 0; }
+        .quiz-gen .qz-question { font-weight: 700; font-size: 15px; color: var(--ink); margin-bottom: 8px; }
+        .quiz-gen .qz-opts { display: flex; flex-direction: column; gap: 6px; }
+        .quiz-gen .qz-opts button { padding: 8px 14px; border-radius: 10px; border: 2px solid var(--rule); background: var(--paper); font-size: 13px; cursor: pointer; transition: 0.2s; text-align: left; font-family: var(--font-sans); color: var(--ink2); }
+        .quiz-gen .qz-opts button:hover { border-color: var(--gold-bd); background: var(--gold-bg); }
+        .quiz-gen .qz-opts button:disabled { cursor: default; }
+        .quiz-gen .qz-opts button.correct { border-color: #27ae60; background: rgba(46,204,113,0.1); color: #27ae60; }
+        .quiz-gen .qz-opts button.wrong { border-color: #e74c3c; background: rgba(231,76,60,0.08); color: #c0392b; }
+        .quiz-gen .qz-feedback { text-align: center; font-size: 14px; margin-top: 8px; min-height: 24px; }
+
+        /* 进步记录卡 */
+        .record-card-display {
+            background: var(--paper2); border-radius: 14px; padding: 18px;
+            border: 2px solid var(--gold-bd); margin: 12px 0;
+            max-width: 380px; margin-left: auto; margin-right: auto;
+        }
+        .record-card-display .rc-header { text-align: center; font-size: 18px; font-weight: 700; color: var(--gold2); font-family: var(--font-serif); }
+        .record-card-display .rc-name { text-align: center; font-size: 14px; color: var(--ink2); margin: 4px 0 10px; }
+        .record-card-display .rc-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: 14px; }
+        .record-card-display .rc-item:last-child { border-bottom: none; }
+        .record-card-display .rc-item .rc-check { color: #27ae60; font-size: 18px; }
+
+        .outcome-box {
+            background: var(--gold-bg); border-radius: 12px; padding: 14px;
+            text-align: center; border: 1px solid var(--gold-bd); margin-top: 14px;
+        }
+        .outcome-box .oc-label { font-size: 13px; color: var(--ink3); }
+        .outcome-box .oc-value { font-weight: 700; font-size: 16px; color: var(--gold2); }
+
+        @media (max-width: 500px) {
+            .method-card { min-width: 120px; }
+        }
+        @media (max-width: 768px) {
+            .method-grid { flex-direction: column; align-items: center; }
+            .method-card { max-width: 100%; width: 100%; }
+            .method-detail { padding: 14px; }
+            .question-gen-area { padding: 14px; }
+            .story-area textarea { min-height: 80px; }
+            .quiz-gen { padding: 14px; }
+        }
+        @media (max-width: 380px) {
+            .method-card { padding: 14px; }
+            .qz-opts button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="lesson-top">
+            <a href="../../course-detail.html?id=1" class="back-link">← 返回课程</a>
+            <span class="badge">T01 · 第4课</span>
+            <div class="title">📚 AI学习搭档</div>
+            <a href="index.html" class="btn btn-primary" style="text-decoration:none;font-size:13px;padding:6px 16px;margin-left:auto;">🎮 打开互动游戏</a>
+            <div class="goal">🎯 学会用AI辅助学习，掌握预习、复习、自测等基本学习方法，培养自主学习意识</div>
+        </div>
+
+        <div id="slides">
+
+        <!-- Slide 1：开场 - AI可以帮你学习 -->
+        <div class="slide active" data-slide="0">
+        <div class="lesson-card">
+            <h3>🎯 Part 1：AI是你的学习好搭档！</h3>
+            <p class="desc">
+                AI不仅能回答问题，还能 <b>帮你学习</b>！<br/>
+                它就像一位知识渊博的"学习伙伴"，随时陪在你身边。
+            </p>
+            <div class="method-grid">
+                <div class="method-card preview" onclick="showMethod('preview')">
+                    <span class="m-icon">🔮</span>
+                    <div class="m-title">预习新知识</div>
+                    <div class="m-desc">提前了解明天要学的内容</div>
+                    <span class="m-badge">用AI预习</span>
+                </div>
+                <div class="method-card review" onclick="showMethod('review')">
+                    <span class="m-icon">🔄</span>
+                    <div class="m-title">复习旧知识</div>
+                    <div class="m-desc">把知识点编成故事、顺口溜</div>
+                    <span class="m-badge">用AI复习</span>
+                </div>
+                <div class="method-card test" onclick="showMethod('test')">
+                    <span class="m-icon">📝</span>
+                    <div class="m-title">自测小老师</div>
+                    <div class="m-desc">让AI出题考考自己</div>
+                    <span class="m-badge">用AI自测</span>
+                </div>
+                <div class="method-card track" onclick="showMethod('track')">
+                    <span class="m-icon">📈</span>
+                    <div class="m-title">进步记录</div>
+                    <div class="m-desc">记录你的学习成长</div>
+                    <span class="m-badge">进步记录卡</span>
+                </div>
+            </div>
+            <div class="method-detail" id="methodDetail"></div>
+        </div>
+        </div>
+
+        <!-- Slide 2：预习 - 用AI探索新知识 -->
+        <div class="slide" data-slide="1">
+        <div class="lesson-card">
+            <h3>🔮 Part 2：用AI预习新知识</h3>
+            <p class="desc">
+                明天要学新内容了？让AI提前帮你 <b>探探路</b>！<br/>
+                选一个你感兴趣的话题，让AI帮你生成3个预习问题。
+            </p>
+            <div class="question-gen-area">
+                <div class="qg-topic">🌟 你想预习什么？</div>
+                <div class="qg-btns">
+                    <button onclick="genQuestions('太空')">🚀 太空</button>
+                    <button onclick="genQuestions('恐龙')">🦕 恐龙</button>
+                    <button onclick="genQuestions('人体')">🧍 人体</button>
+                    <button onclick="genQuestions('植物')">🌻 植物</button>
+                    <button onclick="genQuestions('天气')">🌤️ 天气</button>
+                </div>
+                <div id="customTopicArea" style="margin-top:8px;">
+                    <input type="text" id="customTopic" placeholder="或自己输入想学的内容..." style="padding:8px 14px;border-radius:30px;border:2px solid var(--rule);font-size:13px;width:200px;font-family:var(--font-sans);" />
+                    <button class="btn btn-primary" style="padding:8px 16px;font-size:13px;" onclick="genQuestionsFromInput()">🔍 生成</button>
+                </div>
+                <div class="qg-result" id="qgResult">
+                    <div style="font-weight:700;margin-bottom:6px;">📋 预习问题清单：</div>
+                    <div id="qgQuestions"></div>
+                    <div style="font-size:12px;color:var(--ink3);margin-top:6px;">💡 带着这些问题去上课，你会学得更快！</div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Slide 3：复习 - 编故事或顺口溜 -->
+        <div class="slide" data-slide="2">
+        <div class="lesson-card">
+            <h3>🔄 Part 3：用AI复习——变成故事和顺口溜</h3>
+            <p class="desc">
+                记不住知识点？让AI把知识 <b>变成故事或顺口溜</b>，一下子就能记住！🎵
+            </p>
+            <div style="background:var(--paper2);border-radius:14px;padding:14px;margin:10px 0;">
+                <div style="font-weight:700;font-size:15px;margin-bottom:8px;">🎵 例如：关于太阳系的顺口溜</div>
+                <div style="background:var(--paper);border-radius:10px;padding:12px;font-size:14px;line-height:1.7;color:var(--ink2);border:1px solid var(--rule);">
+                    水金地火木土天，八大行星绕太阳转。<br/>
+                    水星最近最热辣，金星最亮黄昏挂。<br/>
+                    地球是我们家，火星红色像幅画。<br/>
+                    木星最大有红斑，土星戴个漂亮环。<br/>
+                    天王海王在远方，冰巨星上寒风刮！
+                </div>
+            </div>
+            <div class="story-area">
+                <div style="font-weight:700;font-size:14px;margin-bottom:6px;">✏️ 你想复习什么知识？写下来，试着编成顺口溜：</div>
+                <textarea id="storyInput" placeholder="例如：我想记住中国的四大发明..."></textarea>
+                <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+                    <button class="btn btn-primary" onclick="makeStory()">📖 编成故事</button>
+                    <button class="btn btn-secondary" onclick="makeRhyme()">🎵 编成顺口溜</button>
+                </div>
+                <div id="storyResult" style="margin-top:10px;padding:12px;border-radius:10px;background:var(--paper);border:1px solid var(--rule);display:none;font-size:14px;line-height:1.7;"></div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Slide 4：自测 - AI出题小老师 -->
+        <div class="slide" data-slide="3">
+        <div class="lesson-card">
+            <h3>📝 Part 4：AI自测小老师</h3>
+            <p class="desc">
+                学完了知识，让AI给你出几道题考考自己！看看掌握了多少？📝
+            </p>
+            <div class="quiz-gen">
+                <div style="text-align:center;margin-bottom:10px;">
+                    <div style="font-size:14px;color:var(--ink3);">选择一个你学过的主题：</div>
+                    <div class="qg-btns">
+                        <button onclick="startQuiz('动物')">🐾 动物</button>
+                        <button onclick="startQuiz('太阳系')">🌌 太阳系</button>
+                        <button onclick="startQuiz('植物')">🌿 植物</button>
+                        <button onclick="startQuiz('水')">💧 水</button>
+                    </div>
+                </div>
+                <div id="quizContent" style="display:none;">
+                    <div class="qz-question" id="qzQuestion"></div>
+                    <div class="qz-opts" id="qzOpts"></div>
+                    <div class="qz-feedback" id="qzFeedback"></div>
+                    <div style="display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap;">
+                        <button class="btn btn-secondary" onclick="nextQuiz()">⏩ 下一题</button>
+                        <button class="btn btn-secondary" onclick="resetQuiz()">🔄 重新开始</button>
+                    </div>
+                    <div style="text-align:center;font-size:12px;color:var(--ink3);margin-top:6px;" id="qzProgress"></div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Slide 5：快速问答 -->
+        <div class="slide" data-slide="4">
+        <div class="lesson-card">
+            <h3>🏆 Part 5：闯关挑战</h3>
+            <p class="desc">检验你学到的AI学习法！<span class="game-tip">⭐ 拿满分吧</span></p>
+            <div class="game-zone" id="gameContainer1"></div>
+                        <div class="rc-item"><span class="rc-check">✅</span> 我发现了身边的AI应用</div>
+                        <div class="rc-item"><span class="rc-check">✅</span> 我会用AI辅助学习了</div>
+                    </div>
+                    <div style="text-align:center;margin-top:10px;">
+                        <input type="text" id="rcNameInput" placeholder="写上你的名字..." style="padding:6px 14px;border-radius:30px;border:2px solid var(--rule);font-size:13px;width:160px;font-family:var(--font-sans);" />
+                        <button class="btn btn-primary" style="padding:6px 14px;font-size:12px;" onclick="updateRecordName()">✏️ 写名字</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        </div>
+
+        </div><!-- /slides -->
+
+        <div class="slide-nav">
+            <button id="btnPrev" >◀ 上一页</button>
+            <div class="slide-dots" id="slideDots"></div>
+            <span class="slide-counter" id="slideCounter">1 / 5</span>
+            <button id="btnNext" >下一页 ▶</button>
+        </div>
+    </div>
+
+    <script>
+        // ================================================================
+        //  幻灯片导航
+        // ================================================================
+        var slides = document.querySelectorAll(".slide");
+        var totalSlides = slides.length;
+        var currentSlide = 0;
+        var dotsContainer = document.getElementById("slideDots");
+        for (var i = 0; i < totalSlides; i++) {
+            (function(idx){
+                var dot = document.createElement("div");
+                dot.className = "slide-dot" + (idx === 0 ? " active" : "");
+                dot.addEventListener("click", function() { goToSlide(idx); });
+                dotsContainer.appendChild(dot);
+            })(i);
+        }
+        function goToSlide(n) {
+            if (n < 0 || n >= totalSlides) return;
+            slides[currentSlide].classList.remove("active");
+            dotsContainer.children[currentSlide].classList.remove("active");
+            currentSlide = n;
+            slides[currentSlide].classList.add("active");
+            dotsContainer.children[currentSlide].classList.add("active");
+            document.getElementById("btnPrev").disabled = currentSlide === 0;
+            document.getElementById("btnNext").disabled = currentSlide === totalSlides - 1;
+            document.getElementById("slideCounter").textContent = (currentSlide+1) + " / " + totalSlides;
+        }
+        document.getElementById("btnPrev").addEventListener("click", function() { goToSlide(currentSlide - 1); });
+        document.getElementById("btnNext").addEventListener("click", function() { goToSlide(currentSlide + 1); });
+        document.addEventListener("keydown", function(e) {
+            if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); goToSlide(currentSlide + 1); }
+            if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); goToSlide(currentSlide - 1); }
+        });
+        goToSlide(0);
+    </script>
+<script src="../../js/courses-data.js"></script>
+<!-- AI 课程助手 -->
+<button class="ai-assist-btn" id="btnAI" title="AI 课程助手">🤖</button>
+<div class="ai-panel hidden" id="aiPanel">
+    <div class="ai-panel-header">
+        <span>🤖 AI 课程助手</span>
+        <button class="ai-close" id="btnAIClose">✕</button>
+    </div>
+    <div class="ai-messages" id="aiMessages">
+        <div class="ai-msg ai-msg-bot">
+            <div class="ai-msg-content">👋 你好！关于这节课的任何问题都可以问我哦！</div>
+        </div>
+    </div>
+    <div class="ai-input-row">
+        <input type="text" id="aiInput" placeholder="输入你的问题..." />
+        <button id="btnAISend">发送</button>
+    </div>
+</div>
+<script>
+(function() {
+    var course = coursesData.find(function(c) { return c.code === 'T01'; });
+    var lesson = course.lessons[3];
+    var ageLabel = {'5-8':'5-8岁','9-12':'9-12岁','13+':'13岁+'}[course.ageGroup] || course.ageGroup;
+    var careerMap = {'R':'🔧 现实型','I':'🔬 研究型','A':'🎨 艺术型','S':'🤝 社会型','E':'📈 企业型','C':'📋 常规型'};
+    var careerLabel = careerMap[course.career] || course.career;
+    var sysCtx = '你是"AI智能体·成长营"的课程助手。\n你正在帮助用户了解一节具体的课程。\n\n【所属课程】\n- 课程名称：' + course.title + '\n- 课程编号：' + course.code + '\n- 适用年龄：' + ageLabel + '\n- 职业类型：' + careerLabel + '\n- 课程简介：' + course.desc + '\n- 知识点：' + course.knowledge.join('、') + '\n\n【当前课时】\n- 第' + lesson.num + '课：' + lesson.topic + '\n- 学习目标：' + lesson.goal + '\n- 成果物：' + lesson.outcome + '\n\n请用亲切、耐心、适合儿童的语气回答。根据上述信息回答，超出范围的可结合知识给出建议。回答简短清晰，使用emoji。';
+
+    var panel = document.getElementById('aiPanel');
+    var btnAI = document.getElementById('btnAI');
+    var btnClose = document.getElementById('btnAIClose');
+    var messages = document.getElementById('aiMessages');
+    var input = document.getElementById('aiInput');
+    var btnSend = document.getElementById('btnAISend');
+    var isWaiting = false;
+
+    function addMsg(text, isUser) {
+        var div = document.createElement('div');
+        div.className = 'ai-msg ' + (isUser ? 'ai-msg-user' : 'ai-msg-bot');
+        div.innerHTML = '<div class="ai-msg-avatar">' + (isUser ? '🧑' : '🤖') + '</div><div class="ai-msg-content">' + text.replace(/\n/g, '<br>') + '</div>';
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    function sendMsg() {
+        var text = input.value.trim();
+        if (!text || isWaiting) return;
+        input.value = '';
+        addMsg(text, true);
+        isWaiting = true;
+        btnSend.disabled = true;
+        input.disabled = true;
+        var ld = document.createElement('div');
+        ld.className = 'ai-msg ai-msg-bot';
+        ld.id = 'aiLoading';
+        ld.innerHTML = '<div class="ai-msg-avatar">🤖</div><div class="ai-msg-content">⏳ 思考中...</div>';
+        messages.appendChild(ld);
+        messages.scrollTop = messages.scrollHeight;
+        fetch('/api/ai/chat', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: [{ role: 'user', content: sysCtx + '\n\n用户提问：' + text }] })
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            var l = document.getElementById('aiLoading'); if (l) l.remove();
+            if (data.success && data.reply) addMsg(data.reply, false);
+            else addMsg('😅 我暂时无法回答，请稍后再试。', false);
+            isWaiting = false; btnSend.disabled = false; input.disabled = false; input.focus();
+        })
+        .catch(function() {
+            var l = document.getElementById('aiLoading'); if (l) l.remove();
+            addMsg('😅 哎呀，连接出问题了，请稍后再试。', false);
+            isWaiting = false; btnSend.disabled = false; input.disabled = false;
+        });
+    }
+
+    btnAI.addEventListener('click', function() { panel.classList.toggle('hidden'); if (!panel.classList.contains('hidden')) input.focus(); });
+    btnClose.addEventListener('click', function() { panel.classList.add('hidden'); });
+    btnSend.addEventListener('click', sendMsg);
+    input.addEventListener('keydown', function(e) { if (e.key === 'Enter') sendMsg(); });
+})();
+</script>
+</body>
+</html>

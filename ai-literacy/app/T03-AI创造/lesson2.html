@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>第2课：高级协作 - AI创造</title>
+    <link href="https://fonts.googleapis.cn/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&amp;family=Noto+Serif+SC:wght@500;700;900&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/lesson.css" />
+    <script src="../../js/games.js"></script>
+    <style>
+        /* L2 特有样式 */
+
+        /* 提示词技巧卡 */
+        .prompt-tips {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 12px;
+            margin: 12px 0;
+        }
+        .prompt-card {
+            background: var(--paper2);
+            border-radius: 14px;
+            padding: 16px;
+            border: 1px solid var(--rule);
+            transition: all 0.2s;
+        }
+        .prompt-card:hover {
+            border-color: var(--gold-bd);
+            box-shadow: var(--shadow);
+        }
+        .prompt-card .pc-icon { font-size: 28px; }
+        .prompt-card .pc-title { font-weight: 700; font-size: 14px; color: var(--ink); margin-top: 6px; }
+        .prompt-card .pc-desc { font-size: 13px; color: var(--ink2); line-height: 1.6; margin-top: 4px; }
+        .prompt-card .pc-example {
+            font-size: 12px;
+            color: var(--ink3);
+            background: var(--paper);
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-top: 8px;
+            border: 1px solid var(--rule);
+            font-style: italic;
+        }
+
+        /* 角色分配卡 */
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+            margin: 12px 0;
+        }
+        .role-card {
+            background: var(--paper);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            border: 2px solid var(--rule);
+            transition: all 0.2s;
+            cursor: default;
+        }
+        .role-card:hover {
+            border-color: var(--gold-bd);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        .role-card .rc-icon { font-size: 36px; }
+        .role-card .rc-title { font-weight: 700; font-size: 14px; color: var(--ink); margin-top: 4px; }
+        .role-card .rc-desc { font-size: 12px; color: var(--ink3); margin-top: 4px; line-height: 1.5; }
+
+        /* 项目计划 */
+        .project-phases {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 12px 0;
+        }
+        .phase-item {
+            background: var(--paper2);
+            border-radius: 12px;
+            padding: 14px 16px;
+            border-left: 4px solid var(--gold2);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+        .phase-item .phase-num {
+            font-family: var(--font-el);
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--gold2);
+            min-width: 40px;
+        }
+        .phase-item .phase-content {
+            flex: 1;
+        }
+        .phase-item .phase-title {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--ink);
+        }
+        .phase-item .phase-desc {
+            font-size: 13px;
+            color: var(--ink2);
+            margin-top: 2px;
+        }
+        .phase-item .phase-tools {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .phase-item .phase-tools span {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 20px;
+            background: var(--gold-bg);
+            color: var(--gold2);
+        }
+
+        /* 协作清单 */
+        .checklist {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0;
+        }
+        .checklist li {
+            padding: 8px 0;
+            font-size: 14px;
+            color: var(--ink2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .checklist li .chk-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 2px solid var(--gold-bd);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            font-size: 12px;
+        }
+        .checklist li .chk-box.done {
+            background: var(--gold);
+            border-color: var(--gold2);
+            color: #fff;
+        }
+
+        @media (max-width: 500px) {
+            .prompt-tips { grid-template-columns: 1fr; }
+            .role-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .prompt-tips { grid-template-columns: 1fr 1fr; }
+            .prompt-card { padding: 14px; }
+            .role-grid { grid-template-columns: 1fr 1fr; }
+            .role-card { padding: 14px; }
+        }
+        @media (max-width: 380px) {
+            .prompt-tips { grid-template-columns: 1fr; }
+            .role-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+
+        <div class="lesson-top">
+            <a href="../../index.html" class="back-link" style="margin-right:8px;">🏠 首页</a>
+            <a href="../../course-detail.html?id=3" class="back-link">← 返回课程</a>
+            <span class="badge">T03 · 第2课</span>
+            <div class="title">🤝 高级协作：提示词与团队合作</div>
+            <a href="index.html" class="btn btn-primary" style="text-decoration:none;font-size:13px;padding:6px 16px;margin-left:auto;">🎮 打开互动游戏</a>
+            <div class="goal">🎯 掌握高级提示词技巧，学会分工协作完成复杂项目，提升团队协作和项目执行能力</div>
+        </div>
+
+        <!-- ===== 幻灯片容器 ===== -->
+        <div id="slides">
+
+        <!-- Slide 1：高级提示词技巧 -->
+        <div class="slide active" data-slide="0">
+        <div class="lesson-card">
+            <h3>🎯 Part 1：高级提示词技巧</h3>
+            <p class="desc">
+                写好提示词是高效使用AI的关键。以下是几种<b>高级提示词技巧</b>，让AI输出更精准、更符合你的需求：
+            </p>
+            <div class="prompt-tips">
+                <div class="prompt-card">
+                    <div class="pc-icon">🎭</div>
+                    <div class="pc-title">角色设定 (Role Prompting)</div>
+                    <div class="pc-desc">让AI扮演特定角色，以该角色的视角回答问题。</div>
+                    <div class="pc-example">"你是一位资深音乐制作人，请为一场线上音乐会设计节目单。"</div>
+                </div>
+                <div class="prompt-card">
+                    <div class="pc-icon">📋</div>
+                    <div class="pc-title">结构化输出 (Structured Output)</div>
+                    <div class="pc-desc">明确要求AI按指定格式输出，便于整合。</div>
+                    <div class="pc-example">"请用表格形式列出：曲目名、时长、风格、所需乐器。"</div>
+                </div>
+                <div class="prompt-card">
+                    <div class="pc-icon">🔄</div>
+                    <div class="pc-title">迭代优化 (Iterative Refinement)</div>
+                    <div class="pc-desc">先让AI生成初版，再逐步提出修改要求。</div>
+                    <div class="pc-example">"把海报风格从简约改为赛博朋克风格，保留原有文字信息。"</div>
+                </div>
+                <div class="prompt-card">
+                    <div class="pc-icon">🎯</div>
+                    <div class="pc-title">示例引导 (Few-shot)</div>
+                    <div class="pc-desc">给AI提供1-3个示例，让它按示例的风格和格式输出。</div>
+                    <div class="pc-example">"参考这个宣传文案的格式，为我们的音乐会写3个不同风格的版本。"</div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Slide 2：分工协作策略 -->
+        <div class="slide" data-slide="1">
+        <div class="lesson-card">
+            <h3>👥 Part 2：分工协作策略</h3>
+            <p class="desc">
+                复杂项目需要团队协作。<b>合理分工</b>是高效完成项目的关键。每个团队成员利用不同的AI工具，各司其职：
+            </p>
+            <div class="role-grid">
+                <div class="role-card">
+                    <div class="rc-icon">📝</div>
+                    <div class="rc-title">内容策划</div>
+                    <div class="rc-desc">负责文案、脚本、大纲，使用对话AI生成和优化</div>
+                </div>
+                <div class="role-card">
+                    <div class="rc-icon">🎨</div>
+                    <div class="rc-title">视觉设计</div>
+                    <div class="rc-desc">负责海报、插画、封面，使用图像AI生成</div>
+                </div>
+                <div class="role-card">
+                    <div class="rc-icon">🎵</div>
+                    <div class="rc-title">音频制作</div>
+                    <div class="rc-desc">负责音乐、音效，使用音乐AI创作</div>
+                </div>
+                <div class="role-card">
+                    <div class="rc-icon">📊</div>
+                    <div class="rc-title">数据分析</div>
+                    <div class="rc-desc">负责调查、反馈分析，使用AI处理数据</div>
+                </div>
+                <div class="role-card">
+                    <div class="rc-icon">🎬</div>
+                    <div class="rc-title">整合展示</div>
+                    <div class="rc-desc">负责最终整合与呈现，协调各部分输出</div>
+                </div>
+            </div>
+            <p class="desc">
+                <b>💡 关键原则：</b>每个人负责一个模块，使用最适合该任务的AI工具，最后将成果整合。
+            </p>
+        </div>
+        </div>
+
+        <!-- Slide 3：项目实战 - 线上音乐会 -->
+        <div class="slide" data-slide="2">
+        <div class="lesson-card">
+            <h3>🎵 Part 3：项目实战 — 策划线上音乐会</h3>
+            <p class="desc">
+                让我们一起策划一场<b>线上音乐会</b>！这是一个典型的复杂项目，需要团队分工合作。
+            </p>
+            <div class="project-phases">
+                <div class="phase-item">
+                    <div class="phase-num">01</div>
+                    <div class="phase-content">
+                        <div class="phase-title">📋 主题与节目策划</div>
+                        <div class="phase-desc">确定音乐会主题（如"星空之旅"），设计节目单和流程</div>
+                    </div>
+                    <div class="phase-tools">
+                        <span>💬 GPT/Claude</span>
+                    </div>
+                </div>
+                <div class="phase-item" style="border-left-color:#e67e22;">
+                    <div class="phase-num">02</div>
+                    <div class="phase-content">
+                        <div class="phase-title">🎨 宣传物料设计</div>
+                        <div class="phase-desc">制作海报、邀请函、社交媒体宣传图</div>
+                    </div>
+                    <div class="phase-tools">
+                        <span>🎨 Midjourney/DALL·E</span>
+                    </div>
+                </div>
+                <div class="phase-item" style="border-left-color:#9b59b6;">
+                    <div class="phase-num">03</div>
+                    <div class="phase-content">
+                        <div class="phase-title">🎵 音乐制作与编排</div>
+                        <div class="phase-desc">用AI生成背景音乐、主题曲，编排节目顺序</div>
+                    </div>
+                    <div class="phase-tools">
+                        <span>🎵 Suno/AIVA</span>
+                    </div>
+                </div>
+                <div class="phase-item" style="border-left-color:#2ecc71;">
+                    <div class="phase-num">04</div>
+                    <div class="phase-content">
+                        <div class="phase-title">📝 宣传文案与主持稿</div>
+                        <div class="phase-desc">撰写宣传文案、主持人串词、节目介绍</div>
+                    </div>
+                    <div class="phase-tools">
+                        <span>💬 Claude/GPT</span>
+                    </div>
+                </div>
+                <div class="phase-item" style="border-left-color:#3498db;">
+                    <div class="phase-num">05</div>
+                    <div class="phase-content">
+                        <div class="phase-title">🎬 最终整合与展示</div>
+                        <div class="phase-desc">将所有素材整合，制作完整的展示页面或演示文稿</div>
+                    </div>
+                    <div class="phase-tools">
+                        <span>🔗 全工具整合</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Slide 4：工具分工实践 -->
+        <div class="slide" data-slide="3">
+        <div class="lesson-card">
+            <h3>🛠️ Part 4：工具分工实践</h3>
+            <p class="desc">
+                根据音乐会的分工，来看看每个角色使用AI工具的具体工作流：
+            </p>
+
+            <div style="background:rgba(98,201,184,0.06);border-radius:14px;padding:16px;border:1px solid var(--gold-bd);margin:12px 0;">
+                <div style="font-weight:700;font-size:15px;color:var(--ink);margin-bottom:10px;">🎵 实战任务：分角色完成以下工作</div>
+                <ul class="checklist" id="taskList">
+                    <li>
+                        <span class="chk-box" onclick="toggleCheck(this)"></span>
+                        <span><b>内容组：</b>用AI生成3个音乐会主题方案，包含风格描述</span>
+                    </li>
+                    <li>
+                        <span class="chk-box" onclick="toggleCheck(this)"></span>
+                        <span><b>设计组：</b>用AI生成2版不同风格的海报草图</span>
+                    </li>
+                    <li>
+                        <span class="chk-box" onclick="toggleCheck(this)"></span>
+                        <span><b>音乐组：</b>用AI创作一段30秒的开场音乐</span>
+                    </li>
+                    <li>
+                        <span class="chk-box" onclick="toggleCheck(this)"></span>
+                        <span><b>文案组：</b>用AI撰写宣传推文（150字以内）</span>
+                    </li>
+                    <li>
+                        <span class="chk-box" onclick="toggleCheck(this)"></span>
+                        <span><b>整合组：</b>将所有成果整理为一份完整的策划案</span>
+                    </li>
+                </ul>
+                <div style="text-align:right;font-size:13px;color:var(--ink3);">
+                    完成进度：<span id="taskProgress">0</span>/5
+                </div>
+            </div>
+
+            <p class="desc">
+                <b>💡 技巧：</b>各组之间要定期同步进度，确保风格和方向一致。使用<strong>共享文档</strong>记录各组输出，便于整合。
+            </p>
+        </div>
+        </div>
+
+        <!-- Slide 5：整合与展示 -->
+        <div class="slide" data-slide="4">
+        <div class="lesson-card">
+            <h3>🎬 Part 5：整合与展示</h3>
+            <p class="desc">
+                当所有小组完成各自的任务后，最关键的一步是<b>整合与展示</b>。好的整合能让1+1>2！
+            </p>
+            <div style="background:var(--paper2);border-radius:14px;padding:16px;margin:12px 0;border:1px solid var(--rule);">
+                <div style="font-weight:700;font-size:15px;color:var(--ink);margin-bottom:8px;">📋 整合清单</div>
+                <ul class="checklist">
+                    <li><span class="chk-box" onclick="toggleCheck(this)"></span> 统一视觉风格（配色、字体、排版）</li>
+                    <li><span class="chk-box" onclick="toggleCheck(this)"></span> 检查内容一致性（名称、日期、活动信息）</li>
+                    <li><span class="chk-box" onclick="toggleCheck(this)"></span> 添加转场和过渡元素</li>
+                    <li><span class="chk-box" onclick="toggleCheck(this)"></span> 准备展示脚本和演讲要点</li>
+                    <li><span class="chk-box" onclick="toggleCheck(this)"></span> 模拟展示流程，进行排练</li>
+                </ul>
+            </div>
+            <p class="desc">
+                <b>🏆 成果产出：</b>一份完整的<strong>项目展示文档</strong>，包含策划思路、分工过程、各部分成果和最终作品。这是你团队协作能力的最佳证明！
+            </p>
+        </div>
+        </div>
+
+        <!-- Slide 6：小结 -->
+        <div class="slide" data-slide="5">
+        <div class="lesson-card">
+            <h3>🏆 闯关挑战</h3>
+            <p class="desc">检验你的收获！<span class="game-tip">⭐ 拿满分吧</span></p>
+            <div class="game-zone" id="gameSummaryQuiz"></div>
+        </div>
+        </div>
+
+        </div><!-- /slides -->
+
+        <!-- 幻灯片导航 -->
+        <div class="slide-nav">
+            <button id="btnPrev" onclick="goSlide(-1)">◀ 上一页</button>
+            <div class="slide-dots" id="slideDots"></div>
+            <span class="slide-counter" id="slideCounter">1 / 6</span>
+            <button id="btnNext" onclick="goSlide(1)">下一页 ▶</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== 幻灯片导航 =====
+        var currentSlide = 0;
+        var totalSlides = document.querySelectorAll('.slide').length;
+
+        function goSlide(dir) {
+            var slides = document.querySelectorAll('.slide');
+            slides[currentSlide].classList.remove('active');
+            currentSlide = Math.min(Math.max(currentSlide + dir, 0), totalSlides - 1);
+            slides[currentSlide].classList.add('active');
+            updateNav();
+        }
+
+        function updateNav() {
+            document.getElementById('slideCounter').textContent = (currentSlide + 1) + ' / ' + totalSlides;
+            document.getElementById('btnPrev').disabled = currentSlide === 0;
+            document.getElementById('btnNext').disabled = currentSlide === totalSlides - 1;
+            var dots = document.getElementById('slideDots');
+            dots.innerHTML = '';
+            for (var i = 0; i < totalSlides; i++) {
+                var d = document.createElement('span');
+                d.className = 'slide-dot' + (i === currentSlide ? ' active' : '');
+                d.onclick = (function(idx) { return function() { goSlide(idx - currentSlide); }; })(i);
+                dots.appendChild(d);
+            }
+        }
+        updateNav();
+
+        // ===== 任务清单 =====
+        function toggleCheck(el) {
+            el.classList.toggle('done');
+            if (el.classList.contains('done')) {
+                el.textContent = '✓';
+            } else {
+                el.textContent = '';
+            }
+            updateProgress();
+        }
+
+        function updateProgress() {
+            var done = document.querySelectorAll('#taskList .chk-box.done, .checklist .chk-box.done').length;
+            var total = document.querySelectorAll('#taskList .chk-box, .checklist .chk-box').length;
+            document.getElementById('taskProgress').textContent = document.querySelectorAll('#taskList .chk-box.done').length;
+            // Also update the integration checklist
+            var totalAll = document.querySelectorAll('.checklist .chk-box').length;
+            var doneAll = document.querySelectorAll('.checklist .chk-box.done').length;
+        }
+
+    // ===== 快速问答 =====
+    Game.quickQuiz('gameSummaryQuiz', [
+      {q:'以下哪项是高级提示词技巧？', options:['角色设定','只说关键词','什么都不说'], answer:0, feedback:'正确！角色设定是高级提示词技巧之一', wrongFeedback:'高级提示词技巧包括角色设定、结构化输出、迭代优化、示例引导'},
+      {q:'复杂项目需要什么？', options:['一个人完成','明确分工','不需要规划'], answer:1, feedback:'对！复杂项目需要明确分工', wrongFeedback:'复杂项目需要团队分工协作，各司其职'},
+      {q:'项目整合时最重要的是什么？', options:['风格统一','越多越好','越快越好'], answer:0, feedback:'正确！风格统一很重要', wrongFeedback:'整合时要统一视觉风格、检查内容一致性'},
+      {q:'迭代优化策略是什么？', options:['一次做到完美','先出初版再逐步改进','随便写写'], answer:1, feedback:'对！先完成再完善，逐步改进', wrongFeedback:'迭代优化是先出初版，再逐步提出修改要求'},
+    ]);
+    </script>
+<script src="../../js/courses-data.js"></script>
+<button class="ai-assist-btn" id="btnAI" title="AI 课程助手">🤖</button>
+<div class="ai-panel hidden" id="aiPanel">
+    <div class="ai-panel-header"><span>🤖 AI 课程助手</span><button class="ai-close" id="btnAIClose">✕</button></div>
+    <div class="ai-messages"><div class="ai-msg ai-msg-bot"><div class="ai-msg-content">👋 你好！我是这门课程的 AI 助手，关于这门课的任何问题都可以问我哦！</div></div></div>
+    <div class="ai-input-row"><input type="text" id="aiInput" placeholder="输入你的问题..." /><button id="btnAISend">发送</button></div>
+</div>
+<script>
+(function(){var b=document.getElementById('btnAI'),p=document.getElementById('aiPanel'),c=document.getElementById('btnAIClose');if(b)b.addEventListener('click',function(){p.classList.toggle('hidden');});if(c)c.addEventListener('click',function(){p.classList.add('hidden');});})();
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>课程详情 - AI通识·成长营</title>
+    <link href="https://fonts.googleapis.cn/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&amp;family=Noto+Serif+SC:wght@500;700;900&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/detail.css" />
+</head>
+<body>
+
+    <div class="app-container">
+
+        <!-- ===== 顶部导航 ===== -->
+        <header class="detail-header">
+            <a href="index.html" class="back-link">← 返回课程列表</a>
+            <span class="detail-badge">AI 通识 · 成长营</span>
+        </header>
+
+        <!-- ===== 课程详情容器 ===== -->
+        <div id="detailContainer">
+            <!-- 由 detail.js 渲染 -->
+        </div>
+
+    </div>
+
+    <!-- ===== AI 助手浮窗按钮 ===== -->
+    <button id="btnAIAssistant" class="ai-assist-btn" title="AI 课程助手">🤖</button>
+
+    <!-- ===== AI 助手对话面板 ===== -->
+    <div class="ai-panel hidden" id="aiPanel">
+        <div class="ai-panel-header">
+            <span>🤖 AI 课程助手</span>
+            <button id="btnAIClose" class="ai-close">✕</button>
+        </div>
+        <div class="ai-messages" id="aiMessages">
+            <div class="ai-msg ai-msg-bot">
+                <div class="ai-msg-content">👋 你好！我是这门课程的 AI 助手，关于这门课的任何问题都可以问我哦！</div>
+            </div>
+        </div>
+        <div class="ai-input-row">
+            <input type="text" id="aiInput" placeholder="输入你的问题..." />
+            <button id="btnAISend">发送</button>
+        </div>
+    </div>
+
+    <script src="js/courses-data.js"></script>
+    <script src="js/detail.js"></script>
+</body>
+</html>

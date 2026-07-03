@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>🎯 AI创造工坊 - AI创造</title>
+    <link href="https://fonts.googleapis.cn/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&amp;family=Noto+Serif+SC:wght@500;700;900&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/lesson.css" />
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-sans); background: var(--paper2); min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 20px 16px 40px; }
+        .game-box { max-width: 760px; width: 100%; background: var(--paper); border-radius: 28px; padding: 20px 24px 18px; box-shadow: var(--shadow2); border: 1px solid var(--rule); }
+
+        .top-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+        .top-bar h1 { font-size: 20px; font-weight: 800; color: var(--ink); font-family: var(--font-serif); display: flex; align-items: center; gap: 6px; }
+        .top-bar h1 span { font-size: 26px; }
+
+        .progress { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; }
+        .progress .track { flex: 1; height: 6px; background: var(--paper3); border-radius: 10px; overflow: hidden; }
+        .progress .fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2)); border-radius: 10px; transition: width 0.6s ease; width: 0%; }
+        .progress .label { font-size: 12px; color: var(--ink3); font-weight: 700; white-space: nowrap; }
+
+        .story-area { background: var(--paper2); border-radius: 20px; padding: 20px 22px; border: 1px solid var(--rule); min-height: 340px; }
+
+        .character { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+        .character .avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--gold-bg); border: 2px solid var(--gold-bd); display: flex; align-items: center; justify-content: center; font-size: 30px; flex-shrink: 0; }
+        .character .bubble { flex: 1; background: var(--paper); border-radius: 14px 14px 14px 4px; padding: 12px 16px; border: 1px solid var(--rule); font-size: 15px; line-height: 1.7; color: var(--ink); }
+
+        .chapter-title { font-size: 15px; font-weight: 700; color: var(--gold2); margin-bottom: 10px; }
+
+        .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+        .actions .opt { padding: 10px 18px; border-radius: 14px; border: 2px solid var(--rule); background: var(--paper); cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink2); transition: all 0.2s; font-family: var(--font-sans); }
+        .actions .opt:hover { border-color: var(--gold); background: var(--gold-bg); transform: translateY(-2px); }
+        .actions .opt:disabled { opacity: 0.4; cursor: default; transform: none; }
+        .actions .opt.selected { border-color: var(--gold); background: var(--gold); color: #fff; }
+
+        .feedback-msg { margin-top: 10px; padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; text-align: center; display: none; }
+        .feedback-msg.show { display: block; }
+        .feedback-msg.correct { background: rgba(46,204,113,0.1); color: #27ae60; }
+        .feedback-msg.wrong { background: rgba(231,76,60,0.08); color: #c0392b; }
+        .feedback-msg.info { background: var(--gold-bg); color: var(--gold2); }
+
+        .complete-box { text-align: center; padding: 24px 0; }
+        .complete-box .big { font-size: 64px; display: block; margin-bottom: 8px; }
+        .complete-box h2 { font-size: 24px; font-weight: 800; color: var(--gold2); font-family: var(--font-serif); }
+        .complete-box p { color: var(--ink2); font-size: 15px; line-height: 1.7; margin: 10px 0 16px; }
+        .lesson-links { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        .lesson-links a { padding: 8px 16px; border-radius: 12px; text-decoration: none; background: var(--paper2); border: 1px solid var(--rule); color: var(--ink2); font-weight: 600; font-size: 13px; transition: 0.2s; }
+        .lesson-links a:hover { background: var(--gold-bg); border-color: var(--gold-bd); color: var(--gold2); }
+
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 14px; }
+        .nav-buttons button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        /* Chapter 1: Fact cards grid */
+        .fact-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+        .fact-card { padding: 16px 12px; border-radius: 14px; background: var(--paper); border: 2px solid var(--rule); text-align: center; cursor: pointer; transition: all 0.2s; }
+        .fact-card:hover { border-color: var(--gold-bd); transform: translateY(-2px); }
+        .fact-card .fc-icon { font-size: 32px; display: block; margin-bottom: 6px; }
+        .fact-card .fc-text { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.5; }
+        .fact-card.marked { border-color: #e74c3c; background: rgba(231,76,60,0.06); }
+        .fact-card.marked .fc-text { color: #c0392b; }
+        .fact-card.revealed-true { border-color: #27ae60; background: rgba(46,204,113,0.08); }
+        .fact-card.revealed-false { border-color: #e74c3c; background: rgba(231,76,60,0.12); }
+        .fact-card.revealed-false .fc-text { color: #c0392b; text-decoration: line-through; }
+
+        /* Chapter 2: project cards */
+        .project-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; }
+        .project-card { padding: 18px 10px; border-radius: 14px; background: var(--paper); border: 2px solid var(--rule); text-align: center; cursor: pointer; transition: all 0.2s; }
+        .project-card:hover { border-color: var(--gold-bd); transform: translateY(-2px); }
+        .project-card .pc-icon { font-size: 36px; display: block; margin-bottom: 4px; }
+        .project-card .pc-label { font-size: 15px; font-weight: 700; color: var(--ink); }
+        .project-card.selected { border-color: var(--gold); background: var(--gold-bg); }
+
+        /* Chapter 2: role matching */
+        .role-prompt-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 10px 0; }
+        .role-prompt-card { padding: 12px 16px; border-radius: 12px; background: var(--paper); border: 2px solid var(--rule); cursor: pointer; transition: all 0.2s; font-size: 14px; font-weight: 600; color: var(--ink2); text-align: center; }
+        .role-prompt-card:hover { border-color: var(--gold-bd); background: var(--gold-bg); transform: translateY(-2px); }
+        .role-prompt-card.chosen-correct { border-color: #27ae60; background: rgba(46,204,113,0.08); color: #27ae60; cursor: default; }
+        .role-prompt-card.chosen-wrong { border-color: #e74c3c; background: rgba(231,76,60,0.06); color: #c0392b; cursor: default; }
+
+        /* Chapter 3: tool chain */
+        .tool-avail-area { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 10px 0; }
+        .tool-btn { padding: 10px 18px; border-radius: 14px; border: 2px solid var(--rule); background: var(--paper); cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink2); transition: all 0.2s; font-family: var(--font-sans); }
+        .tool-btn:hover { border-color: var(--gold-bd); background: var(--gold-bg); transform: translateY(-2px); }
+        .tool-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+        .seq-area { background: var(--paper2); border-radius: 12px; padding: 14px 16px; min-height: 60px; border: 1px solid var(--rule); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--ink3); justify-content: center; margin: 8px 0; }
+        .seq-step { background: var(--paper); padding: 6px 14px; border-radius: 20px; border: 1px solid var(--gold-bd); font-weight: 600; font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; }
+        .seq-step:hover { border-color: #e74c3c; background: rgba(231,76,60,0.06); }
+        .seq-arrow { color: var(--gold2); font-weight: 700; }
+
+        .run-steps { margin: 10px 0; }
+        .run-step { padding: 10px 14px; border-radius: 10px; background: var(--paper); border: 1px solid var(--rule); margin-bottom: 6px; font-size: 14px; color: var(--ink3); display: flex; align-items: center; gap: 10px; opacity: 0; transition: all 0.4s; }
+        .run-step.visible { opacity: 1; }
+        .run-step.done { border-color: #27ae60; background: rgba(46,204,113,0.05); color: var(--ink); }
+        .run-step .rs-icon { font-size: 24px; }
+        .run-step .rs-status { margin-left: auto; font-size: 18px; }
+
+        /* Chapter 4: features */
+        .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; }
+        .feat-card { padding: 14px 8px; border-radius: 14px; background: var(--paper); border: 2px solid var(--rule); text-align: center; cursor: pointer; transition: all 0.2s; }
+        .feat-card:hover { border-color: var(--gold-bd); transform: translateY(-2px); }
+        .feat-card .f-icon { font-size: 28px; display: block; margin-bottom: 4px; }
+        .feat-card .f-label { font-size: 13px; font-weight: 600; color: var(--ink); }
+        .feat-card.chosen { border-color: var(--gold); background: var(--gold-bg); }
+        .feat-card.disabled { opacity: 0.4; cursor: default; transform: none; }
+
+        .chat-sim { background: var(--paper); border-radius: 14px; padding: 14px; border: 1px solid var(--rule); margin: 10px 0; max-height: 320px; overflow-y: auto; }
+        .chat-msg { display: flex; gap: 8px; margin-bottom: 10px; align-items: flex-start; }
+        .chat-msg .ca { width: 32px; height: 32px; border-radius: 50%; background: var(--gold-bg); border: 1px solid var(--gold-bd); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .chat-msg .cb { flex: 1; padding: 8px 12px; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+        .chat-msg.user .cb { background: var(--gold-bg); border: 1px solid var(--gold-bd); }
+        .chat-msg.agent .cb { background: var(--paper2); border: 1px solid var(--rule); }
+        .chat-msg.system { justify-content: center; }
+        .chat-msg.system .cb { background: transparent; text-align: center; color: var(--ink3); font-size: 13px; border: none; }
+
+        @media (max-width: 500px) {
+            .game-box { padding: 14px; }
+            .fact-grid { grid-template-columns: 1fr; }
+            .project-grid { grid-template-columns: 1fr; }
+            .feat-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .fact-grid { grid-template-columns: 1fr 1fr; }
+            .project-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 380px) {
+            .fact-card .fc-icon { font-size: 26px; }
+            .fact-card .fc-text { font-size: 13px; }
+            .project-card .pc-icon { font-size: 28px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-box">
+
+        <div class="top-bar">
+            <a href="../../course-detail.html?id=3" class="btn btn-secondary" style="text-decoration:none;font-size:12px;padding:5px 12px;">← 返回</a>
+            <h1><span>🎯</span> AI创造工坊</h1>
+        </div>
+
+        <div class="progress">
+            <div class="track"><div class="fill" id="progressFill"></div></div>
+            <span class="label" id="progressLabel">第1章 / 4</span>
+        </div>
+
+        <div class="story-area" id="storyArea">
+
+            <!-- ========== 第一章：火眼金睛 ========== -->
+            <div id="ch1" class="chapter">
+                <div class="chapter-title">📖 第一章：火眼金睛</div>
+                <div class="character">
+                    <div class="avatar">🎯</div>
+                    <div class="bubble" id="ch1Bubble">做项目之前，先要学会判断信息真假！下面这些AI生成的"事实"，你能找出哪些是错误的吗？<br/>点击你认为<b>错误</b>的卡片，然后点「确认答案」！</div>
+                </div>
+                <div class="fact-grid" id="ch1Grid"></div>
+                <div class="actions" style="justify-content:center;">
+                    <button class="opt" id="ch1Confirm">✅ 确认答案</button>
+                </div>
+                <div class="feedback-msg" id="ch1Feedback"></div>
+            </div>
+
+            <!-- ========== 第二章：创意策划 ========== -->
+            <div id="ch2" class="chapter" style="display:none;">
+                <div class="chapter-title">📖 第二章：创意策划</div>
+                <div class="character">
+                    <div class="avatar">🎯</div>
+                    <div class="bubble">我们要做一个项目！先分工协作，用高级提示词来策划。<br/>先选择你想做的项目类型吧！</div>
+                </div>
+
+                <!-- 项目选择 -->
+                <div id="ch2ProjectSelect">
+                    <div class="project-grid" id="ch2ProjectGrid">
+                        <div class="project-card" data-project="picturebook">
+                            <span class="pc-icon">📖</span>
+                            <span class="pc-label">AI绘本</span>
+                        </div>
+                        <div class="project-card" data-project="musicalbum">
+                            <span class="pc-icon">🎵</span>
+                            <span class="pc-label">音乐专辑</span>
+                        </div>
+                        <div class="project-card" data-project="product">
+                            <span class="pc-icon">📱</span>
+                            <span class="pc-label">产品介绍</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 角色匹配 -->
+                <div id="ch2Matching" style="display:none;">
+                    <div style="text-align:center;margin:8px 0 6px;font-size:14px;color:var(--ink3);">
+                        已选项目：<span id="ch2ProjectDisplay" style="font-weight:700;color:var(--ink);"></span>
+                    </div>
+                    <div class="character">
+                        <div class="avatar">🎯</div>
+                        <div class="bubble" id="ch2Bubble">现在来为不同角色匹配正确的提示词风格吧！</div>
+                    </div>
+                    <div id="ch2RoleArea"></div>
+                    <div class="feedback-msg" id="ch2Feedback"></div>
+                </div>
+            </div>
+
+            <!-- ========== 第三章：工具链搭建 ========== -->
+            <div id="ch3" class="chapter" style="display:none;">
+                <div class="chapter-title">📖 第三章：工具链搭建</div>
+                <div class="character">
+                    <div class="avatar">🎯</div>
+                    <div class="bubble">工具都准备好了！来组合使用不同的AI工具完成项目吧！<br/>点击下方工具，按正确顺序排列工作流程，然后点「运行」！</div>
+                </div>
+                <div class="tool-avail-area" id="ch3Available"></div>
+                <div style="text-align:center;font-size:13px;color:var(--ink3);margin:4px 0;">👇 工作流程（点击已放置的工具可移除）</div>
+                <div class="seq-area" id="ch3Sequence">点击上方工具来排列顺序</div>
+                <div class="actions" style="justify-content:center;">
+                    <button class="opt" id="ch3Run" disabled>▶ 运行</button>
+                </div>
+                <div id="ch3Animation" style="display:none;" class="run-steps"></div>
+                <div class="feedback-msg" id="ch3Feedback"></div>
+            </div>
+
+            <!-- ========== 第四章：我的智能体 ========== -->
+            <div id="ch4" class="chapter" style="display:none;">
+                <div class="chapter-title">📖 第四章：我的智能体</div>
+                <div class="character">
+                    <div class="avatar">🎯</div>
+                    <div class="bubble">最后一步！我们来搭建一个属于你自己的学习智能体！<br/>选3个功能，再给它起个名字吧！</div>
+                </div>
+                <div style="text-align:center;font-size:14px;color:var(--ink3);margin:8px 0;">👇 选择3个功能（点击选择/取消）</div>
+                <div class="feat-grid" id="ch4FeatGrid"></div>
+                <div style="text-align:center;font-size:13px;color:var(--ink3);margin:4px 0;" id="ch4FeatCount">已选：0 / 3</div>
+                <div style="text-align:center;margin:10px 0;">
+                    <input type="text" id="ch4NameInput" placeholder="给你的智能体起个名字..." style="padding:10px 16px;border-radius:12px;border:2px solid var(--rule);font-size:15px;font-family:var(--font-sans);width:80%;max-width:280px;text-align:center;outline:none;background:var(--paper);color:var(--ink);" />
+                </div>
+                <div class="actions" style="justify-content:center;">
+                    <button class="opt" id="ch4Build" disabled>🤖 搭建智能体</button>
+                </div>
+                <div id="ch4ChatArea" style="display:none;"></div>
+                <div class="feedback-msg" id="ch4Feedback"></div>
+            </div>
+
+            <!-- ========== 完成 ========== -->
+            <div id="chComplete" class="chapter" style="display:none;">
+                <div class="complete-box">
+                    <div class="big">🎉</div>
+                    <h2>恭喜你完成AI创造工坊！</h2>
+                    <p>
+                        你和小创一起完成了AI创造之旅！<br/>
+                        你学会了辨别AI信息真假、用高级提示词策划项目、<br/>
+                        组合AI工具链、还搭建了自己的学习智能体！<br/>
+                        你已经掌握了AI创造的所有核心技能！🚀
+                    </p>
+                    <div class="lesson-links">
+                        <a href="lesson1.html">🧐 第1课：批判思维</a>
+                        <a href="lesson2.html">🤝 第2课：高级协作</a>
+                        <a href="lesson3.html">🔧 第3课：工具链实战</a>
+                        <a href="lesson4.html">🧠 第4课：个性学习智能体</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="nav-buttons">
+            <button class="btn btn-secondary" id="btnPrev" disabled>◀ 上一章</button>
+            <span style="font-size:13px;color:var(--ink3);font-weight:600;" id="chapterLabel">第1章</span>
+            <button class="btn btn-primary" id="btnNext" disabled>下一章 ▶</button>
+        </div>
+
+    </div>
+
+    <script>
+    // ================================================================
+    //  AI创造工坊 - 完整叙事游戏
+    // ================================================================
+
+    // ---- 状态 ----
+    var chapter = 1;
+    var ch1Done = false, ch2Done = false, ch3Done = false, ch4Done = false;
+
+    // ======= 第一章：火眼金睛 =======
+    var ch1Facts = [
+        { icon: '🌲', text: '树的年轮可以显示它的年龄', isFalse: false },
+        { icon: '☕', text: '每天喝咖啡能让人变成超人', isFalse: true },
+        { icon: '🪐', text: '火星是离太阳最近的行星', isFalse: true },
+        { icon: '🌱', text: '光合作用需要阳光、水和二氧化碳', isFalse: false }
+    ];
+    var ch1Marked = []; // indices marked as false
+
+    function renderCh1() {
+        var grid = document.getElementById('ch1Grid');
+        grid.innerHTML = '';
+        ch1Marked = [];
+        for (var i = 0; i < ch1Facts.length; i++) {
+            var card = document.createElement('div');
+            card.className = 'fact-card';
+            card.innerHTML = '<span class="fc-icon">' + ch1Facts[i].icon + '</span><div class="fc-text">' + ch1Facts[i].text + '</div>';
+            card.addEventListener('click', (function(idx) {
+                return function() {
+                    if (ch1Done) return;
+                    var pos = ch1Marked.indexOf(idx);
+                    if (pos === -1) {
+                        ch1Marked.push(idx);
+                        this.classList.add('marked');
+                    } else {
+                        ch1Marked.splice(pos, 1);
+                        this.classList.remove('marked');
+                    }
+                };
+            })(i));
+            grid.appendChild(card);
+        }
+        var fb = document.getElementById('ch1Feedback');
+        fb.className = 'feedback-msg';
+        fb.style.display = 'none';
+    }
+
+    document.getElementById('ch1Confirm').addEventListener('click', function() {
+        if (ch1Done) return;
+        var fb = document.getElementById('ch1Feedback');
+        var totalFalse = 0;
+        var totalTrue = 0;
+        for (var i = 0; i < ch1Facts.length; i++) {
+            if (ch1Facts[i].isFalse && ch1Marked.indexOf(i) !== -1) totalFalse++;
+            if (!ch1Facts[i].isFalse && ch1Marked.indexOf(i) !== -1) totalTrue++;
+        }
+        var allFalseFound = totalFalse === 2;
+        var noTrueMarked = totalTrue === 0;
+
+        if (allFalseFound && noTrueMarked) {
+            fb.className = 'feedback-msg show correct';
+            fb.innerHTML = '🎉 太厉害了！你全部找对了！AI虽然强大，但也会"胡说八道"，所以我们要保持批判性思维！<br/>💡 记住：AI生成的内容需要验证，尤其涉及数据、科学和新闻时！';
+            ch1Done = true;
+            document.getElementById('btnNext').disabled = false;
+            // Reveal answers on cards
+            var cards = document.querySelectorAll('#ch1Grid .fact-card');
+            for (var j = 0; j < cards.length; j++) {
+                if (ch1Facts[j].isFalse) {
+                    cards[j].classList.add('revealed-false');
+                } else {
+                    cards[j].classList.add('revealed-true');
+                }
+                cards[j].style.cursor = 'default';
+            }
+            document.getElementById('ch1Confirm').disabled = true;
+            updateProgress();
+        } else if (!allFalseFound && noTrueMarked) {
+            fb.className = 'feedback-msg show wrong';
+            fb.innerHTML = '😕 还有错误的"事实"没找到！再仔细看看，哪些是AI编造出来的？';
+        } else if (allFalseFound && !noTrueMarked) {
+            fb.className = 'feedback-msg show info';
+            fb.innerHTML = '🤔 错误的都找到了，但你把一些正确的事实也标记为错误了哦！去掉正确卡片的标记再试试～';
+        } else {
+            fb.className = 'feedback-msg show wrong';
+            fb.innerHTML = '😅 还需要再想想！错误的事实还没找全，而且好像把正确的内容也标记了～';
+        }
+    });
+
+    // ======= 第二章：创意策划 =======
+    var ch2ProjectData = {
+        picturebook: { icon: '📖', name: 'AI绘本' },
+        musicalbum: { icon: '🎵', name: '音乐专辑' },
+        product: { icon: '📱', name: '产品介绍' }
+    };
+
+    var ch2Roles = [
+        {
+            emoji: '✍️',
+            name: '文案写手',
+            desc: '负责文字创作和内容撰写',
+            options: [
+                '设计视觉方案和配色方案',
+                '写一段生动有趣的故事或文案',
+                '编写代码实现交互功能'
+            ],
+            correct: 1
+        },
+        {
+            emoji: '🎨',
+            name: '美术设计',
+            desc: '负责视觉形象和艺术风格',
+            options: [
+                '设计视觉方案和配色方案',
+                '写推广文案和产品描述',
+                '实现页面交互逻辑'
+            ],
+            correct: 0
+        },
+        {
+            emoji: '💻',
+            name: '编程开发',
+            desc: '负责技术实现和功能开发',
+            options: [
+                '设计界面布局和视觉元素',
+                '写产品介绍文档',
+                '编写代码实现项目功能'
+            ],
+            correct: 2
+        }
+    ];
+
+    var ch2Project = null;
+    var ch2RoleIdx = 0;
+    var ch2RoleResults = [];
+
+    function renderCh2ProjectSelect() {
+        var cards = document.querySelectorAll('#ch2ProjectGrid .project-card');
+        for (var i = 0; i < cards.length; i++) {
+            cards[i].addEventListener('click', function() {
+                if (ch2Project) return;
+                var proj = this.getAttribute('data-project');
+                ch2Project = proj;
+                // highlight selection
+                var all = document.querySelectorAll('#ch2ProjectGrid .project-card');
+                for (var j = 0; j < all.length; j++) {
+                    all[j].classList.remove('selected');
+                }
+                this.classList.add('selected');
+                // show matching section
+                document.getElementById('ch2ProjectSelect').style.display = 'none';
+                document.getElementById('ch2Matching').style.display = 'block';
+                document.getElementById('ch2ProjectDisplay').textContent = ch2ProjectData[proj].icon + ' ' + ch2ProjectData[proj].name;
+                ch2RoleIdx = 0;
+                ch2RoleResults = [];
+                renderCh2Role();
+            });
+        }
+        // Remount event listeners after potential re-render
+        // since this is called once at init, it's fine
+    }
+
+    function renderCh2Role() {
+        var area = document.getElementById('ch2RoleArea');
+        if (ch2RoleIdx >= ch2Roles.length) {
+            // All roles matched
+            area.innerHTML = '';
+            var fb = document.getElementById('ch2Feedback');
+            fb.className = 'feedback-msg show correct';
+            fb.innerHTML = '🎉 所有角色都匹配正确！分工明确，项目策划完成！';
+            ch2Done = true;
+            document.getElementById('btnNext').disabled = false;
+            updateProgress();
+            // Update bubble
+            document.getElementById('ch2Bubble').innerHTML = '太棒了！不同角色需要不同风格的提示词，这就是高级协作的秘诀！🤝';
+            return;
+        }
+        var role = ch2Roles[ch2RoleIdx];
+        var html = '<div style="margin:10px 0;padding:12px 16px;background:var(--paper);border-radius:12px;border:1px solid var(--rule);text-align:center;">';
+        html += '<span style="font-size:24px;">' + role.emoji + '</span> ';
+        html += '<span style="font-weight:700;font-size:16px;color:var(--ink);">' + role.name + '</span>';
+        html += '<div style="font-size:13px;color:var(--ink3);margin-top:4px;">' + role.desc + '</div>';
+        html += '<div style="font-size:13px;color:var(--gold2);margin-top:6px;font-weight:600;">选择匹配的提示词风格：</div>';
+        html += '</div>';
+        html += '<div class="role-prompt-grid" id="ch2PromptGrid">';
+        for (var i = 0; i < role.options.length; i++) {
+            html += '<div class="role-prompt-card" data-opt="' + i + '">' + role.options[i] + '</div>';
+        }
+        html += '</div>';
+        area.innerHTML = html;
+
+        var prompts = document.querySelectorAll('#ch2PromptGrid .role-prompt-card');
+        for (var i = 0; i < prompts.length; i++) {
+            prompts[i].addEventListener('click', function() {
+                if (ch2RoleResults[ch2RoleIdx]) return;
+                var optIdx = parseInt(this.getAttribute('data-opt'));
+                var role = ch2Roles[ch2RoleIdx];
+                var all = document.querySelectorAll('#ch2PromptGrid .role-prompt-card');
+
+                if (optIdx === role.correct) {
+                    this.classList.add('chosen-correct');
+                    ch2RoleResults[ch2RoleIdx] = true;
+                    // disable other options
+                    for (var j = 0; j < all.length; j++) {
+                        all[j].style.cursor = 'default';
+                        if (j !== optIdx) all[j].style.opacity = '0.4';
+                    }
+                    // Show feedback
+                    var fb = document.getElementById('ch2Feedback');
+                    var msgs = ['✅ 匹配正确！继续下一个角色！', '✅ 没错！再完成最后一个！', '✅ 完美！分工明确！'];
+                    var msg = ch2RoleIdx < msgs.length ? msgs[ch2RoleIdx] : '✅ 正确！';
+                    fb.className = 'feedback-msg show correct';
+                    fb.innerHTML = msg;
+                    // After short delay, go to next role
+                    setTimeout(function() {
+                        ch2RoleIdx++;
+                        renderCh2Role();
+                    }, 800);
+                } else {
+                    this.classList.add('chosen-wrong');
+                    var fb = document.getElementById('ch2Feedback');
+                    fb.className = 'feedback-msg show wrong';
+                    fb.innerHTML = '🤔 这个提示词不太适合这个角色，再想想！';
+                    setTimeout(function() {
+                        this.classList.remove('chosen-wrong');
+                        fb.className = 'feedback-msg';
+                        fb.style.display = 'none';
+                    }.bind(this), 1000);
+                }
+            });
+        }
+    }
+
+    // ======= 第三章：工具链搭建 =======
+    var ch3Tools = [
+        { id: 'write', icon: '✍️', label: '文案写作', desc: '使用AI写作工具生成项目文案内容' },
+        { id: 'image', icon: '🎨', label: '配图生成', desc: 'AI根据文案内容生成精美配图' },
+        { id: 'music', icon: '🎵', label: '配乐制作', desc: 'AI为项目创作背景音乐和音效' },
+        { id: 'compose', icon: '🎬', label: '合成输出', desc: '将所有素材合成为最终作品' }
+    ];
+    var ch3CorrectOrder = [0, 1, 2, 3];
+    var ch3Placed = [];
+    var ch3Available = [];
+    var ch3Running = false;
+    var ch3AnimDone = false;
+
+    function shuffleArray(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+    }
+
+    function resetCh3() {
+        ch3Placed = [];
+        ch3Available = shuffleArray([0, 1, 2, 3]);
+        ch3Running = false;
+        ch3AnimDone = false;
+        document.getElementById('ch3Animation').style.display = 'none';
+        document.getElementById('ch3Animation').innerHTML = '';
+        document.getElementById('ch3Run').disabled = true;
+        document.getElementById('ch3Run').textContent = '▶ 运行';
+        renderCh3();
+    }
+
+    function renderCh3() {
+        // Available tools
+        var availDiv = document.getElementById('ch3Available');
+        availDiv.innerHTML = '';
+        for (var i = 0; i < ch3Available.length; i++) {
+            var idx = ch3Available[i];
+            var btn = document.createElement('button');
+            btn.className = 'tool-btn';
+            btn.textContent = ch3Tools[idx].icon + ' ' + ch3Tools[idx].label;
+            btn.addEventListener('click', function(iidx) {
+                return function() {
+                    if (ch3Running || ch3AnimDone) return;
+                    // Move from available to placed
+                    var pos = ch3Available.indexOf(iidx);
+                    if (pos !== -1) {
+                        ch3Available.splice(pos, 1);
+                        ch3Placed.push(iidx);
+                        renderCh3();
+                        updateCh3RunBtn();
+                    }
+                };
+            }(idx));
+            availDiv.appendChild(btn);
+        }
+
+        // Sequence area
+        var seqDiv = document.getElementById('ch3Sequence');
+        seqDiv.innerHTML = '';
+        if (ch3Placed.length === 0) {
+            seqDiv.textContent = '点击上方工具来排列顺序';
+        } else {
+            for (var i = 0; i < ch3Placed.length; i++) {
+                if (i > 0) {
+                    var arrow = document.createElement('span');
+                    arrow.className = 'seq-arrow';
+                    arrow.textContent = '→';
+                    seqDiv.appendChild(arrow);
+                }
+                var step = document.createElement('span');
+                step.className = 'seq-step';
+                step.textContent = ch3Tools[ch3Placed[i]].icon + ' ' + ch3Tools[ch3Placed[i]].label;
+                step.addEventListener('click', function(iidx) {
+                    return function(evt) {
+                        evt.stopPropagation();
+                        if (ch3Running || ch3AnimDone) return;
+                        // Move from placed back to available
+                        var pos = ch3Placed.indexOf(iidx);
+                        if (pos !== -1) {
+                            ch3Placed.splice(pos, 1);
+                            ch3Available.push(iidx);
+                            renderCh3();
+                            updateCh3RunBtn();
+                        }
+                    };
+                }(ch3Placed[i]));
+                seqDiv.appendChild(step);
+            }
+        }
+    }
+
+    function updateCh3RunBtn() {
+        document.getElementById('ch3Run').disabled = ch3Placed.length < 4;
+    }
+
+    function checkCh3Order() {
+        if (ch3Placed.length !== 4) return false;
+        for (var i = 0; i < 4; i++) {
+            if (ch3Placed[i] !== ch3CorrectOrder[i]) return false;
+        }
+        return true;
+    }
+
+    document.getElementById('ch3Run').addEventListener('click', function() {
+        if (ch3Running || ch3AnimDone) return;
+        if (ch3Placed.length < 4) return;
+
+        if (!checkCh3Order()) {
+            var fb = document.getElementById('ch3Feedback');
+            fb.className = 'feedback-msg show wrong';
+            fb.innerHTML = '🤔 顺序不太对哦！想想看，是不是先有文案才能配图？先配乐再合成？重新排列试试！';
+            ch3Placed = [];
+            ch3Available = shuffleArray([0, 1, 2, 3]);
+            renderCh3();
+            updateCh3RunBtn();
+            return;
+        }
+
+        ch3Running = true;
+        document.getElementById('ch3Run').disabled = true;
+        var anim = document.getElementById('ch3Animation');
+        anim.style.display = 'block';
+        anim.innerHTML = '';
+        var fb = document.getElementById('ch3Feedback');
+        fb.className = 'feedback-msg';
+        fb.style.display = 'none';
+
+        // Build step elements
+        for (var i = 0; i < ch3Placed.length; i++) {
+            var idx = ch3Placed[i];
+            var stepDiv = document.createElement('div');
+            stepDiv.className = 'run-step';
+            stepDiv.id = 'ch3Step' + i;
+            stepDiv.innerHTML = '<span class="rs-icon">' + ch3Tools[idx].icon + '</span><span>' + ch3Tools[idx].desc + '</span><span class="rs-status"></span>';
+            anim.appendChild(stepDiv);
+        }
+
+        // Animate step by step
+        var stepIndex = 0;
+        function animateStep() {
+            if (stepIndex >= ch3Placed.length) {
+                // All done
+                var fb = document.getElementById('ch3Feedback');
+                fb.className = 'feedback-msg show correct';
+                fb.innerHTML = '🎉 项目完成！所有工具按正确顺序组合在一起，这就是工具链的力量！🔗';
+                ch3Running = false;
+                ch3AnimDone = true;
+                ch3Done = true;
+                document.getElementById('btnNext').disabled = false;
+                document.getElementById('ch3Run').textContent = '✅ 已完成';
+                updateProgress();
+                return;
+            }
+            var el = document.getElementById('ch3Step' + stepIndex);
+            el.classList.add('visible');
+            setTimeout(function() {
+                el.classList.add('done');
+                el.querySelector('.rs-status').textContent = '✅';
+                stepIndex++;
+                setTimeout(animateStep, 500);
+            }, 400);
+        }
+        setTimeout(animateStep, 300);
+    });
+
+    // ======= 第四章：我的智能体 =======
+    var ch4Features = [
+        { icon: '🩺', label: '诊断学习问题', desc: '分析你的薄弱环节' },
+        { icon: '📋', label: '制定学习计划', desc: '规划每日学习内容' },
+        { icon: '🎮', label: '趣味转化知识点', desc: '把知识变成游戏' },
+        { icon: '⏰', label: '学习记忆提醒', desc: '准时提醒复习' },
+        { icon: '📝', label: '自动出题测试', desc: '生成练习题检测' },
+        { icon: '📊', label: '学习进度分析', desc: '追踪学习成长曲线' }
+    ];
+    var ch4Selected = [];
+
+    function renderCh4() {
+        var grid = document.getElementById('ch4FeatGrid');
+        grid.innerHTML = '';
+        ch4Selected = [];
+        for (var i = 0; i < ch4Features.length; i++) {
+            var card = document.createElement('div');
+            card.className = 'feat-card';
+            card.innerHTML = '<span class="f-icon">' + ch4Features[i].icon + '</span><span class="f-label">' + ch4Features[i].label + '</span>';
+            card.addEventListener('click', (function(idx) {
+                return function() {
+                    if (ch4Done) return;
+                    var pos = ch4Selected.indexOf(idx);
+                    if (pos === -1) {
+                        if (ch4Selected.length >= 3) return;
+                        ch4Selected.push(idx);
+                        this.classList.add('chosen');
+                    } else {
+                        ch4Selected.splice(pos, 1);
+                        this.classList.remove('chosen');
+                    }
+                    document.getElementById('ch4FeatCount').textContent = '已选：' + ch4Selected.length + ' / 3';
+                    updateCh4BuildBtn();
+                };
+            })(i));
+            grid.appendChild(card);
+        }
+        document.getElementById('ch4FeatCount').textContent = '已选：0 / 3';
+        document.getElementById('ch4NameInput').value = '';
+        document.getElementById('ch4ChatArea').style.display = 'none';
+        document.getElementById('ch4ChatArea').innerHTML = '';
+        updateCh4BuildBtn();
+    }
+
+    function updateCh4BuildBtn() {
+        var name = document.getElementById('ch4NameInput').value.trim();
+        document.getElementById('ch4Build').disabled = !(ch4Selected.length === 3 && name.length > 0);
+    }
+
+    document.getElementById('ch4NameInput').addEventListener('input', updateCh4BuildBtn);
+
+    document.getElementById('ch4Build').addEventListener('click', function() {
+        if (ch4Done) return;
+        var name = document.getElementById('ch4NameInput').value.trim();
+        if (ch4Selected.length !== 3 || name.length === 0) return;
+
+        var featNames = ch4Selected.map(function(idx) { return ch4Features[idx].label; });
+
+        // Build chat simulation
+        var chatHtml = '<div class="chat-sim" id="ch4Chat">';
+        chatHtml += '<div class="chat-msg system"><div class="cb">🤖 ' + name + ' 已上线！</div></div>';
+        chatHtml += '<div class="chat-msg user"><div class="ca">🎯</div><div class="cb">你好，' + name + '！你能帮我做什么？</div></div>';
+        chatHtml += '<div class="chat-msg agent"><div class="ca">🤖</div><div class="cb">你好，小创！我是 <b>' + name + '</b>，我可以帮你：<br/>';
+        for (var i = 0; i < featNames.length; i++) {
+            chatHtml += '• ' + ch4Features[ch4Selected[i]].icon + ' ' + featNames[i] + '（' + ch4Features[ch4Selected[i]].desc + '）<br/>';
+        }
+        chatHtml += '有什么需要我帮忙的吗？😊</div></div>';
+        chatHtml += '<div class="chat-msg user"><div class="ca">🎯</div><div class="cb">我最近数学不太好，能帮我看看吗？</div></div>';
+
+        // Generate response based on selected features
+        var responseHtml = '';
+        if (ch4Selected.indexOf(0) !== -1) { // 诊断
+            responseHtml += '让我先诊断一下你的数学学习情况！请告诉我你最近学了哪些知识点，我来帮你分析薄弱环节 🩺';
+        } else if (ch4Selected.indexOf(1) !== -1) { // 规划
+            responseHtml += '没问题！让我为你制定一个数学学习计划，每天20分钟，轻松提升成绩 📋';
+        } else if (ch4Selected.indexOf(4) !== -1) { // 出题
+            responseHtml += '我来出几道数学题测试一下你的水平，看看哪些地方需要加强 📝';
+        } else {
+            responseHtml += '别担心！让我们一起把数学变得有趣，我有很多方法帮你提升 🚀';
+        }
+
+        chatHtml += '<div class="chat-msg agent"><div class="ca">🤖</div><div class="cb">' + responseHtml + '</div></div>';
+        chatHtml += '<div class="chat-msg user"><div class="ca">🎯</div><div class="cb">太棒了！有' + name + '帮忙，学习变得轻松了！</div></div>';
+        chatHtml += '<div class="chat-msg agent"><div class="ca">🤖</div><div class="cb">很高兴能帮到你！我们一起努力，每天进步一点点！💪</div></div>';
+        chatHtml += '</div>';
+
+        document.getElementById('ch4ChatArea').innerHTML = chatHtml;
+        document.getElementById('ch4ChatArea').style.display = 'block';
+
+        var fb = document.getElementById('ch4Feedback');
+        fb.className = 'feedback-msg show correct';
+        fb.innerHTML = '🎉 ' + name + ' 诞生了！你的专属学习智能体已搭建完成！';
+
+        ch4Done = true;
+        document.getElementById('btnNext').disabled = false;
+        document.getElementById('ch4Build').disabled = true;
+        document.getElementById('ch4Build').textContent = '✅ 已搭建';
+        document.getElementById('ch4NameInput').disabled = true;
+        updateProgress();
+    });
+
+    // ======= 导航 =======
+    function updateProgress() {
+        var done = 0;
+        if (ch1Done) done++;
+        if (ch2Done) done++;
+        if (ch3Done) done++;
+        if (ch4Done) done++;
+        var pct = (done / 4 * 100);
+        // If all done, show 100%
+        if (done === 4) pct = 100;
+        document.getElementById('progressFill').style.width = pct + '%';
+        document.getElementById('progressLabel').textContent = chapter >= 5 ? '已完成！' : '第' + chapter + '章 / 4';
+    }
+
+    function showChapter(n) {
+        var chapters = ['ch1', 'ch2', 'ch3', 'ch4', 'chComplete'];
+        for (var i = 0; i < chapters.length; i++) {
+            var el = document.getElementById(chapters[i]);
+            if (el) el.style.display = (i + 1 === n || (i === 4 && n >= 5)) ? '' : 'none';
+        }
+        chapter = n;
+        document.getElementById('btnPrev').disabled = (n <= 1);
+        var nextBtn = document.getElementById('btnNext');
+        if (n >= 5) {
+            nextBtn.disabled = true;
+        } else {
+            // Don't auto-enable; chapter completion logic handles it
+        }
+        var labels = ['', '第1章', '第2章', '第3章', '第4章', '🎉 完成'];
+        document.getElementById('chapterLabel').textContent = labels[n] || '';
+        updateProgress();
+
+        // Re-init chapter 3 tools if navigating to ch3
+        if (n === 3 && !ch3Done) {
+            resetCh3();
+        }
+    }
+
+    function nextChapter() {
+        if (chapter >= 5) return;
+        if (chapter === 1 && !ch1Done) { showChapterMsg('ch1Feedback', '🤔 先找出AI生成的错误信息！', 'info'); return; }
+        if (chapter === 2 && !ch2Done) { showChapterMsg('ch2Feedback', '🤔 先完成角色匹配吧！', 'info'); return; }
+        if (chapter === 3 && !ch3Done) { showChapterMsg('ch3Feedback', '🤔 先把工具按正确顺序排列！', 'info'); return; }
+        if (chapter === 4 && !ch4Done) { showChapterMsg('ch4Feedback', '🤔 先搭建好你的智能体！', 'info'); return; }
+        showChapter(chapter + 1);
+    }
+
+    function prevChapter() {
+        if (chapter > 1) showChapter(chapter - 1);
+    }
+
+    function showChapterMsg(fbId, msg, type) {
+        var fb = document.getElementById(fbId);
+        fb.className = 'feedback-msg show ' + type;
+        fb.innerHTML = msg;
+    }
+
+    document.getElementById('btnNext').addEventListener('click', nextChapter);
+    document.getElementById('btnPrev').addEventListener('click', prevChapter);
+
+    // ======= 初始化 =======
+    renderCh1();
+    renderCh2ProjectSelect();
+    renderCh4();
+    showChapter(1);
+    document.getElementById('btnNext').disabled = true;
+    </script>
+</body>
+</html>

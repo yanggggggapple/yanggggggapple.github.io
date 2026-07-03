@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>第2课：学会提问 - AI启蒙</title>
+    <link href="https://fonts.googleapis.cn/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&amp;family=Noto+Serif+SC:wght@500;700;900&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/lesson.css" />
+    <script src="../../js/games.js"></script>
+    <style>
+        .compare-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; margin: 10px 0; }
+        .compare-table td { padding: 10px 12px; border-radius: 10px; font-size: 14px; line-height: 1.5; }
+        .compare-table td:first-child { width: 35%; font-weight: 700; }
+        .compare-table .bad-row { background: rgba(231,76,60,0.08); border-left: 4px solid #e74c3c; }
+        .compare-table .good-row { background: rgba(46,204,113,0.08); border-left: 4px solid #27ae60; }
+        .question-editor { max-width: 480px; margin: 10px auto; }
+        .question-editor textarea { width: 100%; min-height: 60px; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--rule); font-size: 14px; font-family: var(--font-sans); resize: vertical; background: var(--paper); transition: 0.2s; }
+        .question-editor textarea:focus { border-color: var(--gold); outline: none; }
+        .question-editor .char-count { text-align: right; font-size: 12px; color: var(--ink3); }
+        .outcome-box { background: var(--gold-bg); border-radius: 12px; padding: 14px; text-align: center; border: 1px solid var(--gold-bd); margin-top: 10px; }
+        .outcome-box .oc-label { font-size: 13px; color: var(--ink3); }
+        .outcome-box .oc-value { font-weight: 700; font-size: 16px; color: var(--gold2); }
+        @media (max-width: 768px) {
+            .compare-table td { font-size: 13px; padding: 8px; }
+            .compare-table td:first-child { width: 30%; }
+        }
+        @media (max-width: 380px) {
+            .compare-table td { font-size: 12px; padding: 6px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="lesson-top">
+            <a href="../../course-detail.html?id=1" class="back-link">← 返回课程</a>
+            <span class="badge">T01 · 第2课</span>
+            <div class="title">💬 学会提问</div>
+            <a href="index.html" class="btn btn-primary" style="text-decoration:none;font-size:13px;padding:6px 16px;margin-left:auto;">🎮 互动游戏</a>
+            <div class="goal">🎯 学会向AI提出清晰的问题，得到更好的回答</div>
+        </div>
+        <div id="slides">
+
+        <div class="slide active" data-slide="0">
+        <div class="lesson-card">
+            <h3>🎯 Part 1：提问配对挑战</h3>
+            <p class="desc">把<b>模糊提问</b>和<b>清晰提问</b>配对！<span class="game-tip">🎯 点卡片分类</span></p>
+            <div class="game-zone" id="gameContainer1"></div>
+        </div>
+        </div>
+
+        <div class="slide" data-slide="1">
+        <div class="lesson-card">
+            <h3>📊 Part 2：对比一下</h3>
+            <p class="desc">同一问题，不同问法，AI回答完全不同！</p>
+            <table class="compare-table">
+                <tr><td class="bad-row">😕 "恐龙"</td><td class="bad-row">AI不知道你想要什么：种类？食物？灭绝原因？</td></tr>
+                <tr><td class="good-row">😊 "列举3种食草恐龙和它们的食物"</td><td class="good-row">AI能给出精准有用的答案！</td></tr>
+                <tr><td class="bad-row">😕 "画一只猫"</td><td class="bad-row">太模糊了，AI随便画</td></tr>
+                <tr><td class="good-row">😊 "画一只橙色小猫戴着蓝色蝴蝶结"</td><td class="good-row">细节越多，AI画得越准！</td></tr>
+            </table>
+            <p style="text-align:center;font-size:15px;font-weight:700;color:var(--gold2);margin-top:6px;">💡 角色 + 任务 + 要求 + 示例 = 好问题！</p>
+        </div>
+        </div>
+
+        <div class="slide" data-slide="2">
+        <div class="lesson-card">
+            <h3>🃏 Part 3：翻翻卡记忆挑战</h3>
+            <p class="desc">翻开卡片配对！<span class="game-tip">🧠 记住提问技巧</span></p>
+            <div class="game-zone" id="gameContainer2"></div>
+        </div>
+        </div>
+
+        <div class="slide" data-slide="3">
+        <div class="lesson-card">
+            <h3>✏️ Part 4：来试试改写</h3>
+            <p class="desc">把下面的模糊提问改写成清晰提问！</p>
+            <div class="question-editor">
+                <div style="font-weight:700;font-size:15px;color:var(--ink);text-align:center;margin-bottom:8px;" id="qTask">😕 "讲个故事"</div>
+                <textarea id="qInput" placeholder="在这里写出你的清晰提问..." maxlength="200"></textarea>
+                <div class="char-count"><span id="qCount">0</span>/200</div>
+                <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px;">
+                    <button class="btn btn-primary" onclick="checkRewrite()">✅ 检查</button>
+                    <button class="btn btn-secondary" onclick="nextRewrite()">➡️ 下一题</button>
+                </div>
+                <div id="qFeedback" style="text-align:center;font-weight:700;font-size:14px;min-height:24px;margin-top:6px;"></div>
+            </div>
+        </div>
+        </div>
+
+        <div class="slide" data-slide="4">
+        <div class="lesson-card">
+            <h3>🏆 Part 5：闯关挑战</h3>
+            <p class="desc">检验你的提问技巧！<span class="game-tip">⭐ 拿满分吧</span></p>
+            <div class="game-zone" id="gameContainer3"></div>
+            <div class="outcome-box" style="margin-top:14px;">
+                <div class="oc-label">📦 本课成果物</div>
+                <div class="oc-value">如何得到AI更好的回答对比记录表</div>
+            </div>
+        </div>
+        </div>
+
+        </div><!-- /slides -->
+
+        <div class="slide-nav">
+            <button id="btnPrev" >◀ 上一页</button>
+            <div class="slide-dots" id="slideDots"></div>
+            <span class="slide-counter" id="slideCounter">1 / 5</span>
+            <button id="btnNext" >下一页 ▶</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== 幻灯片导航 =====
+        var slides = document.querySelectorAll('.slide'), totalSlides = slides.length, currentSlide = 0;
+        var dotsContainer = document.getElementById('slideDots');
+        for (var i = 0; i < totalSlides; i++) {
+            var dot = document.createElement('div');
+            dot.className = 'slide-dot' + (i === 0 ? ' active' : '');
+            dot.onclick = (function(idx) { return function() { goToSlide(idx); }; })(i);
+            dotsContainer.appendChild(dot);
+        }
+        function goToSlide(n) {
+            if (n < 0 || n >= totalSlides) return;
+            slides[currentSlide].classList.remove("active");
+            dotsContainer.children[currentSlide].classList.remove("active");
+            currentSlide = n;
+            slides[currentSlide].classList.add("active");
+            dotsContainer.children[currentSlide].classList.add("active");
+            document.getElementById("btnPrev").disabled = currentSlide === 0;
+            document.getElementById("btnNext").disabled = currentSlide === totalSlides - 1;
+            document.getElementById("slideCounter").textContent = (currentSlide + 1) + " / " + totalSlides;
+        }
+        document.getElementById("btnPrev").addEventListener("click", function() { goToSlide(currentSlide - 1); });
+        document.getElementById("btnNext").addEventListener("click", function() { goToSlide(currentSlide + 1); });
+        document.addEventListener("keydown", function(e) {
+            if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); goToSlide(currentSlide + 1); }
+            if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); goToSlide(currentSlide - 1); }
+        });
+        goToSlide(0);
+
+        // ===== Part 1：配对分类游戏 =====
+        Game.cardSort('gameContainer1', {
+            items: [
+                { icon: '😕', label: '"教我数学"', zone: 0, feedback: '模糊！加"什么年级的什么知识点"' },
+                { icon: '😊', label: '"教我三年级分数加减法"', zone: 1, feedback: '清晰！具体说要学什么' },
+                { icon: '😕', label: '"画个东西"', zone: 0, feedback: '模糊！什么东西？什么风格？' },
+                { icon: '😊', label: '"画一只熊猫在竹林吃竹子"', zone: 1, feedback: '清晰！有主体有场景' },
+                { icon: '😕', label: '"写作文"', zone: 0, feedback: '模糊！什么题目？多少字？' },
+                { icon: '😊', label: '"写一篇300字《我的妈妈》作文"', zone: 1, feedback: '清晰！有题目有字数' },
+                { icon: '😕', label: '"推荐个东西"', zone: 0, feedback: '模糊！推荐什么？给谁用？' },
+                { icon: '😊', label: '"推荐适合8岁女生的生日礼物"', zone: 1, feedback: '清晰！有对象有需求' },
+            ],
+            zones: [
+                { icon: '😕', label: '模糊提问' },
+                { icon: '😊', label: '清晰提问' },
+            ],
+            onComplete: function(correct, total) {
+                document.getElementById('btnNext').disabled = false;
+            }
+        });
+
+        // ===== Part 3：翻翻卡 =====
+        Game.flipCard('gameContainer2', [
+            { icon: '🎭', label: '角色：让AI扮演专家', pair: 1 },
+            { icon: '👤', label: '给AI一个身份，回答更专业', pair: 1 },
+            { icon: '📋', label: '任务：明确要做什么', pair: 2 },
+            { icon: '🎯', label: '"写一首诗"比"写点东西"更好', pair: 2 },
+            { icon: '📏', label: '要求：设定具体标准', pair: 3 },
+            { icon: '✨', label: '"200字"+"带比喻"比"写好点"更好', pair: 3 },
+            { icon: '📝', label: '示例：给个参考模板', pair: 4 },
+            { icon: '💡', label: '"像这样..."让AI照做', pair: 4 },
+        ]);
+
+        // ===== Part 4：改写练习 =====
+        var rewriteTasks = [
+            { vague: '"讲个故事"', hint: '加角色+主题+时长' },
+            { vague: '"帮我学习"', hint: '加科目+年级+具体内容' },
+            { vague: '"推荐电影"', hint: '加类型+年龄+语言' },
+            { vague: '"怎么做菜"', hint: '加菜名+人数+厨具' },
+            { vague: '"解释一下"', hint: '加概念+年龄段+例子数量' },
+        ];
+        var rIdx = 0, rDone = [];
+        for (var r = 0; r < rewriteTasks.length; r++) rDone[r] = false;
+        document.getElementById('qInput').addEventListener('input', function() {
+            document.getElementById('qCount').textContent = this.value.length;
+        });
+        function checkRewrite() {
+            var val = document.getElementById('qInput').value.trim();
+            var fb = document.getElementById('qFeedback');
+            if (val.length < 10) {
+                fb.innerHTML = '✍️ 多写几个字，描述得更具体些！提示：' + rewriteTasks[rIdx].hint;
+                fb.style.color = '#c0392b';
+                return;
+            }
+            fb.innerHTML = '✅ 很好的清晰提问！记住：角色 + 任务 + 要求 = 好问题 🎉';
+            fb.style.color = '#27ae60';
+            rDone[rIdx] = true;
+        }
+        function nextRewrite() {
+            rIdx = (rIdx + 1) % rewriteTasks.length;
+            document.getElementById('qTask').textContent = '😕 ' + rewriteTasks[rIdx].vague;
+            document.getElementById('qInput').value = '';
+            document.getElementById('qCount').textContent = '0';
+            document.getElementById('qFeedback').innerHTML = '';
+        }
+
+        // ===== Part 5：快速问答 =====
+        Game.quickQuiz('gameContainer3', [
+            { q: '向AI提问时，哪种方式更好？', options: ['"教我数学"', '"教我三年级分数加减法"'], answer: 1, feedback: '越具体，AI越懂你！' },
+            { q: '好问题的公式是什么？', options: ['角色+任务+要求', '随便问就行', '越长越好'], answer: 0, feedback: '角色+任务+要求+示例 = 完美问题！' },
+            { q: '给AI设定"角色"有什么用？', options: ['没用', '让AI的回答更专业', 'AI会变成那个人'], answer: 1, feedback: '角色帮助AI理解该怎么回答！' },
+            { q: '"画一只猫"和"画一只橙色的猫"哪个更好？', options: ['"画一只猫"', '"画一只橙色的猫"'], answer: 1, feedback: '细节越多，结果越准！' },
+        ]);
+    </script>
+    <script src="../../js/courses-data.js"></script>
+    <button class="ai-assist-btn" id="btnAI" title="AI 课程助手">🤖</button>
+    <div class="ai-panel hidden" id="aiPanel">
+        <div class="ai-panel-header"><span>🤖 AI 课程助手</span><button class="ai-close" id="btnAIClose">✕</button></div>
+        <div class="ai-messages"><div class="ai-msg ai-msg-bot"><div class="ai-msg-content">👋 你好！我是课程助手，问任何问题都可以哦！</div></div></div>
+        <div class="ai-input-row"><input type="text" id="aiInput" placeholder="输入你的问题..." /><button id="btnAISend">发送</button></div>
+    </div>
+    <script>(function(){var b=document.getElementById('btnAI'),p=document.getElementById('aiPanel'),c=document.getElementById('btnAIClose');if(b)b.addEventListener('click',function(){p.classList.toggle('hidden');});if(c)c.addEventListener('click',function(){p.classList.add('hidden');});})();</script>
+</body>
+</html>

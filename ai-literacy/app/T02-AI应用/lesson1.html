@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>第1课：理解AI - AI应用</title>
+  <link href="https://fonts.googleapis.cn/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/lesson.css" />
+  <script src="../../js/games.js"></script>
+  <style>
+    /* L1 特有样式 */
+    .guess-game {
+      background: var(--paper2); border-radius: 14px;
+      padding: 16px 20px; text-align: center;
+      border: 1px solid var(--rule); margin: 10px 0;
+    }
+    .guess-game .range {
+      font-size: 14px; color: var(--ink3);
+      margin-bottom: 10px;
+    }
+    .guess-game .input-row {
+      display: flex; gap: 10px; justify-content: center;
+      flex-wrap: wrap; align-items: center;
+    }
+    .guess-game .input-row input {
+      width: 120px; padding: 10px 14px; border-radius: 12px;
+      border: 2px solid var(--rule); font-size: 20px;
+      text-align: center; font-weight: 700; outline: none;
+      background: var(--paper);
+    }
+    .guess-game .input-row input:focus {
+      border-color: var(--gold);
+    }
+    .guess-game .hint-box {
+      margin-top: 12px; padding: 10px 16px;
+      border-radius: 12px; font-size: 18px; font-weight: 700;
+      min-height: 44px;
+    }
+    .guess-game .hint-box.high { background: rgba(231,76,60,0.08); color: #c0392b; }
+    .guess-game .hint-box.low { background: rgba(52,152,219,0.08); color: #2980b9; }
+    .guess-game .hint-box.correct { background: rgba(46,204,113,0.1); color: #27ae60; }
+    .guess-game .attempts {
+      font-size: 13px; color: var(--ink3); margin-top: 8px;
+    }
+
+    .think-steps {
+      display: flex; gap: 12px; flex-wrap: wrap;
+      margin: 14px 0;
+    }
+    .think-step {
+      flex: 1; min-width: 140px;
+      background: var(--paper2); border-radius: 12px;
+      padding: 14px 16px; border: 1px solid var(--rule);
+      text-align: center;
+    }
+    .think-step .step-icon { font-size: 28px; display: block; margin-bottom: 6px; }
+    .think-step .step-title { font-weight: 700; color: var(--ink); font-size: 15px; }
+    .think-step .step-desc { font-size: 13px; color: var(--ink3); margin-top: 4px; }
+
+    .compare-table {
+      width: 100%; border-collapse: collapse;
+      margin: 12px 0; font-size: 14px;
+    }
+    .compare-table th, .compare-table td {
+      padding: 10px 14px; border: 1px solid var(--rule);
+      text-align: left;
+    }
+    .compare-table th {
+      background: var(--gold-bg); color: var(--gold2);
+      font-weight: 700; font-size: 13px;
+    }
+    .compare-table td { background: var(--paper); }
+    .compare-table .good { color: #27ae60; font-weight: 700; }
+    .compare-table .bad { color: #c0392b; }
+
+    .why-ai-wrong {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+      margin: 12px 0;
+    }
+    .why-card {
+      background: var(--paper2); border-radius: 12px;
+      padding: 14px 16px; border: 1px solid var(--rule);
+    }
+    .why-card .w-icon { font-size: 24px; display: block; margin-bottom: 4px; }
+    .why-card .w-title { font-weight: 700; color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+    .why-card .w-desc { font-size: 13px; color: var(--ink2); line-height: 1.5; }
+
+    @media (max-width: 600px) {
+      .why-ai-wrong { grid-template-columns: 1fr; }
+      .think-steps { flex-direction: column; }
+    }
+    @media (max-width: 768px) {
+      .guess-game { padding: 16px; }
+      .input-row { flex-direction: column; }
+      .input-row input { width: 100%; }
+      .think-step { max-width: 100%; }
+      .compare-table { font-size: 12px; }
+    }
+    @media (max-width: 380px) {
+      .guess-game .range { font-size: 14px; }
+      .hint-box { font-size: 14px; padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="lesson-top">
+      <a href="../../course-detail.html?id=2" class="back-link">← 返回课程</a>
+      <span class="badge">T02 · 第1课</span>
+      <div class="title">🧠 理解AI</div>
+      <a href="index.html" class="btn btn-primary" style="text-decoration:none;font-size:13px;padding:6px 16px;margin-left:auto;">🎮 打开互动游戏</a>
+      <div class="goal">🎯 理解AI的思考原理，学习结构化提示词方法，提升与AI高效协作的能力</div>
+    </div>
+
+    <div id="slides">
+
+    <!-- Slide 1：热身 - 猜数字游戏 -->
+    <div class="slide active" data-slide="0">
+      <div class="lesson-card">
+        <h3>🎮 Part 1：猜数字 — AI是怎么"思考"的？</h3>
+        <p class="desc">
+          来玩一个 <b>猜数字游戏</b>！电脑在心里想了一个 1~100 之间的数字，
+          你来猜，电脑会告诉你"高了"或"低了"。<br>
+          <b>这个游戏和AI的思考逻辑是一样的哦！</b>
+        </p>
+        <div class="guess-game">
+          <div class="range">🎯 目标数字范围：<b>1 ~ 100</b></div>
+          <div class="input-row">
+            <input type="number" id="guessInput" min="1" max="100" placeholder="输入数字" />
+            <button class="btn btn-primary" onclick="makeGuess()">🔍 猜！</button>
+            <button class="btn btn-secondary" onclick="resetGuessGame()">🔄 重新开始</button>
+          </div>
+          <div class="hint-box" id="guessHint">💡 输入一个数字，看看是高了还是低了！</div>
+          <div class="attempts" id="guessAttempts">已猜：0 次</div>
+        </div>
+        <p class="desc" style="margin-top:8px;">
+          🤔 <b>想一想：</b>AI 在做判断时，就像你在猜数字一样——
+          根据每一次的"反馈"不断调整，直到找到正确答案！
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 2：新知识 - AI的思考原理 -->
+    <div class="slide" data-slide="1">
+      <div class="lesson-card">
+        <h3>🔬 Part 2：AI的"思考"原理</h3>
+        <p class="desc">
+          AI 并不是真的像人一样会"想"，它是通过 <b>大量数据学习</b> 和 <b>模式识别</b> 来工作的。
+          简单来说，AI 做三件事：
+        </p>
+        <div class="think-steps">
+          <div class="think-step">
+            <span class="step-icon">📊</span>
+            <div class="step-title">学习数据</div>
+            <div class="step-desc">AI"看过"海量的文字、图片，从中找出规律</div>
+          </div>
+          <div class="think-step">
+            <span class="step-icon">🧩</span>
+            <div class="step-title">识别模式</div>
+            <div class="step-desc">根据你的问题，匹配最相似的答案模式</div>
+          </div>
+          <div class="think-step">
+            <span class="step-icon">✍️</span>
+            <div class="step-title">生成输出</div>
+            <div class="step-desc">基于学到的规律，组合出最合适的回答</div>
+          </div>
+        </div>
+        <p class="desc" style="margin-top:8px;">
+          🤔 <b>为什么AI会犯错？</b> 因为它只是"猜"最可能的答案，
+          并不是真正理解。就像猜数字时你可能猜错一样！
+        </p>
+        <div class="why-ai-wrong">
+          <div class="why-card">
+            <span class="w-icon">📚</span>
+            <div class="w-title">训练数据不足</div>
+            <div class="w-desc">AI没学过相关知识，就会"瞎编"。比如让它回答没学过的历史事件。</div>
+          </div>
+          <div class="why-card">
+            <span class="w-icon">🔄</span>
+            <div class="w-title">理解偏差</div>
+            <div class="w-desc">问题说得不清楚，AI就会猜错方向。就像只说"那个东西"没人懂。</div>
+          </div>
+          <div class="why-card">
+            <span class="w-icon">🗣️</span>
+            <div class="w-title">语言歧义</div>
+            <div class="w-desc">同样的话可以有不同意思。"苹果"是指水果还是手机品牌？</div>
+          </div>
+          <div class="why-card">
+            <span class="w-icon">🧠</span>
+            <div class="w-title">不是真理解</div>
+            <div class="w-desc">AI只是匹配模式，没有真正的"理解"。它不知道对错，只知道"常见"。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3：实践 - 结构化提示词 -->
+    <div class="slide" data-slide="2">
+      <div class="lesson-card">
+        <h3>✍️ Part 3：结构化提示词 — 让AI听懂你的话</h3>
+        <p class="desc">
+          想和AI高效沟通，就要用 <b>结构化提示词</b>！
+          就像给朋友写便条，写清楚 <b>谁、做什么、怎么做、举个例子</b>。
+        </p>
+        <p class="desc" style="font-weight:700;color:var(--ink);font-size:17px;">
+          📝 结构化公式：<span style="color:var(--gold2);">角色 + 任务 + 要求 + 示例</span>
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;">
+          <div style="background:var(--paper2);border-radius:12px;padding:14px;border:1px solid var(--rule);">
+            <div style="font-size:28px;margin-bottom:4px;">🎭</div>
+            <div style="font-weight:700;color:var(--ink);">角色</div>
+            <div style="font-size:13px;color:var(--ink3);">告诉AI它要扮演谁</div>
+            <div style="font-size:12px;color:var(--gold2);margin-top:4px;background:var(--gold-bg);padding:4px 10px;border-radius:8px;">例：资深的科学老师</div>
+          </div>
+          <div style="background:var(--paper2);border-radius:12px;padding:14px;border:1px solid var(--rule);">
+            <div style="font-size:28px;margin-bottom:4px;">📋</div>
+            <div style="font-weight:700;color:var(--ink);">任务</div>
+            <div style="font-size:13px;color:var(--ink3);">告诉AI具体要做什么</div>
+            <div style="font-size:12px;color:var(--gold2);margin-top:4px;background:var(--gold-bg);padding:4px 10px;border-radius:8px;">例：解释光合作用</div>
+          </div>
+          <div style="background:var(--paper2);border-radius:12px;padding:14px;border:1px solid var(--rule);">
+            <div style="font-size:28px;margin-bottom:4px;">📌</div>
+            <div style="font-weight:700;color:var(--ink);">要求</div>
+            <div style="font-size:13px;color:var(--ink3);">设定规则和限制</div>
+            <div style="font-size:12px;color:var(--gold2);margin-top:4px;background:var(--gold-bg);padding:4px 10px;border-radius:8px;">例：用比喻，300字内</div>
+          </div>
+          <div style="background:var(--paper2);border-radius:12px;padding:14px;border:1px solid var(--rule);">
+            <div style="font-size:28px;margin-bottom:4px;">💡</div>
+            <div style="font-weight:700;color:var(--ink);">示例</div>
+            <div style="font-size:13px;color:var(--ink3);">给AI一个参考模板</div>
+            <div style="font-size:12px;color:var(--gold2);margin-top:4px;background:var(--gold-bg);padding:4px 10px;border-radius:8px;">例：就像汽车加油才能跑</div>
+          </div>
+        </div>
+        <p class="desc">
+          💡 点击课程首页的 <b>"提示词工坊"</b> 可以动手练习哦！
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 4：对比 - 普通 vs 结构化 -->
+    <div class="slide" data-slide="3">
+      <div class="lesson-card">
+        <h3>⚖️ Part 4：对比实验 — 效果差距有多大？</h3>
+        <p class="desc">
+          同一个问题，用 <b>不同方式</b> 提问，看看AI的回答有什么不同！
+        </p>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:120px;">对比项</th>
+              <th>💬 普通提问</th>
+              <th>📝 结构化提问</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>示例</strong></td>
+              <td>"给我讲个故事"</td>
+              <td>"你是一个童话作家，请写一个关于勇敢的300字故事，主人公是兔子，包含冒险情节"</td>
+            </tr>
+            <tr>
+              <td><strong>AI回答</strong></td>
+              <td class="bad">可能太短、太笼统、不相关</td>
+              <td class="good">精准符合要求，内容丰富</td>
+            </tr>
+            <tr>
+              <td><strong>修改次数</strong></td>
+              <td class="bad">需要反复纠正 3~5 次</td>
+              <td class="good">一次就能达到预期</td>
+            </tr>
+            <tr>
+              <td><strong>耗时</strong></td>
+              <td class="bad">5~10 分钟来回调整</td>
+              <td class="good">1~2 分钟搞定</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="desc" style="background:var(--gold-bg);border-radius:10px;padding:10px 14px;border:1px solid var(--gold-bd);">
+          <b>🎯 结论：</b>结构化提示词就像一份详细的"说明书"，
+          让AI一次就明白你要什么，省时又精准！
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 5：反思 -->
+    <div class="slide" data-slide="4">
+      <div class="lesson-card">
+        <h3>🤔 Part 5：想一想，说一说</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0;">
+          <div style="background:var(--paper2);border-radius:12px;padding:16px;border:1px solid var(--rule);">
+            <div style="font-size:20px;margin-bottom:4px;">💭</div>
+            <div style="font-weight:700;color:var(--ink);margin-bottom:4px;">思考题1</div>
+            <div style="font-size:14px;color:var(--ink2);line-height:1.6;">
+              为什么AI有时候会给出"看起来对但其实是错"的答案？
+            </div>
+            <div style="margin-top:8px;font-size:13px;color:var(--ink3);background:var(--paper);border-radius:8px;padding:8px;">
+              💡 提示：想想猜数字游戏，AI也是在"猜"最可能的答案
+            </div>
+          </div>
+          <div style="background:var(--paper2);border-radius:12px;padding:16px;border:1px solid var(--rule);">
+            <div style="font-size:20px;margin-bottom:4px;">💭</div>
+            <div style="font-weight:700;color:var(--ink);margin-bottom:4px;">思考题2</div>
+            <div style="font-size:14px;color:var(--ink2);line-height:1.6;">
+              如果让AI帮你写一篇作文，只用"帮我写作文"和用结构化提示词，效果会有什么不同？
+            </div>
+            <div style="margin-top:8px;font-size:13px;color:var(--ink3);background:var(--paper);border-radius:8px;padding:8px;">
+              💡 想想：角色？任务？要求？示例？
+            </div>
+          </div>
+        </div>
+        <div style="background:var(--paper2);border-radius:12px;padding:16px;border:1px solid var(--rule);">
+          <div style="font-weight:700;color:var(--ink);margin-bottom:4px;">📝 小组讨论</div>
+          <div style="font-size:14px;color:var(--ink2);line-height:1.6;">
+            和同桌一起讨论：你们遇到过AI"犯错"的情况吗？当时是怎么解决的？
+            如果用今天学到的结构化提示词，会不会有更好的效果？
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 6：小结 -->
+    <div class="slide" data-slide="5">
+      <div class="lesson-card">
+        <h3>🏆 闯关挑战</h3>
+        <p class="desc">检验你的收获！<span class="game-tip">⭐ 拿满分吧</span></p>
+        <div class="game-zone" id="gameSummaryQuiz"></div>
+      </div>
+    </div>
+
+    </div><!-- /slides -->
+
+    <!-- 幻灯片导航 -->
+    <div class="slide-nav">
+      <button id="btnPrev">◀ 上一页</button>
+      <div class="slide-dots" id="slideDots"></div>
+      <span class="slide-counter" id="slideCounter">1 / 6</span>
+      <button id="btnNext">下一页 ▶</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== 猜数字游戏 =====
+    var secretNumber = Math.floor(Math.random() * 100) + 1;
+    var attempts = 0;
+    var gameOver = false;
+
+    function makeGuess() {
+      if (gameOver) {
+        document.getElementById('guessHint').textContent = '🎮 游戏已结束，点击"重新开始"再玩一局！';
+        document.getElementById('guessHint').className = 'hint-box';
+        return;
+      }
+      var input = document.getElementById('guessInput');
+      var val = parseInt(input.value);
+      if (isNaN(val) || val < 1 || val > 100) {
+        document.getElementById('guessHint').textContent = '⚠️ 请输入 1~100 之间的整数！';
+        document.getElementById('guessHint').className = 'hint-box';
+        return;
+      }
+      attempts++;
+      document.getElementById('guessAttempts').textContent = '已猜：' + attempts + ' 次';
+      var hintEl = document.getElementById('guessHint');
+      if (val === secretNumber) {
+        hintEl.textContent = '🎉 恭喜！就是 ' + secretNumber + '！你用了 ' + attempts + ' 次猜中！';
+        hintEl.className = 'hint-box correct';
+        gameOver = true;
+      } else if (val > secretNumber) {
+        hintEl.textContent = '⬇️ 高了！再小一点～ (' + val + ')';
+        hintEl.className = 'hint-box high';
+      } else {
+        hintEl.textContent = '⬆️ 低了！再大一点～ (' + val + ')';
+        hintEl.className = 'hint-box low';
+      }
+      input.value = '';
+      input.focus();
+    }
+
+    function resetGuessGame() {
+      secretNumber = Math.floor(Math.random() * 100) + 1;
+      attempts = 0;
+      gameOver = false;
+      document.getElementById('guessAttempts').textContent = '已猜：0 次';
+      document.getElementById('guessHint').textContent = '🆕 新的一局！输入 1~100 的数字开始猜吧！';
+      document.getElementById('guessHint').className = 'hint-box';
+      document.getElementById('guessInput').value = '';
+      document.getElementById('guessInput').focus();
+    }
+
+    document.getElementById('guessInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') makeGuess();
+    });
+
+    // ===== 幻灯片导航 =====
+    var slides = document.querySelectorAll('.slide');
+    var totalSlides = slides.length;
+    var currentSlide = 0;
+
+    var dotsContainer = document.getElementById('slideDots');
+    for (var i = 0; i < totalSlides; i++) {
+      var dot = document.createElement('div');
+      dot.className = 'slide-dot' + (i === 0 ? ' active' : '');
+      dot.onclick = (function(idx) { return function() { goToSlide(idx); }; })(i);
+      dotsContainer.appendChild(dot);
+    }
+
+    function goToSlide(n) {
+      slides[currentSlide].classList.remove('active');
+      dotsContainer.children[currentSlide].classList.remove('active');
+      currentSlide = n;
+      slides[currentSlide].classList.add('active');
+      dotsContainer.children[currentSlide].classList.add('active');
+      updateNavButtons();
+      document.getElementById('slideCounter').textContent = (currentSlide + 1) + ' / ' + totalSlides;
+    }
+
+    function goSlide(dir) {
+      var n = currentSlide + dir;
+      if (n >= 0 && n < totalSlides) goToSlide(n);
+    }
+
+    function updateNavButtons() {
+      document.getElementById('btnPrev').disabled = currentSlide === 0;
+      document.getElementById('btnNext').disabled = currentSlide === totalSlides - 1;
+    }
+
+    document.getElementById('btnPrev').addEventListener('click', function() { goSlide(-1); });
+    document.getElementById('btnNext').addEventListener('click', function() { goSlide(1); });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); goSlide(1); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); goSlide(-1); }
+    });
+
+    updateNavButtons();
+
+    // ===== 快速问答 =====
+    Game.quickQuiz('gameSummaryQuiz', [
+      {q:'AI的"思考"方式是什么？', options:['数据学习+模式识别','真正的理解','有自我意识'], answer:0, feedback:'正确！AI通过数据学习和模式识别来工作', wrongFeedback:'不对哦，AI是通过数据学习和模式识别来"猜"出最可能的答案'},
+      {q:'结构化提示词的公式是什么？', options:['角色+任务','角色+任务+要求+示例','要求+示例'], answer:1, feedback:'正确！角色+任务+要求+示例', wrongFeedback:'再想想，结构化提示词包含四个要素'},
+      {q:'AI为什么会犯错？', options:['它在胡说八道','数据不足、理解偏差、语言歧义','它不想好好回答'], answer:1, feedback:'正确！AI犯错有多种原因', wrongFeedback:'AI犯错和数据、理解、语言都有关系'},
+      {q:'结构化提问相比普通提问有什么优势？', options:['更精准高效','更花时间','没什么区别'], answer:0, feedback:'对！结构化提问更精准高效', wrongFeedback:'结构化提问能节省时间、提高效率'},
+    ]);
+  </script>
+  <script src="../../js/courses-data.js"></script>
+  <button class="ai-assist-btn" id="btnAI" title="AI 课程助手">🤖</button>
+<div class="ai-panel hidden" id="aiPanel">
+    <div class="ai-panel-header"><span>🤖 AI 课程助手</span><button class="ai-close" id="btnAIClose">✕</button></div>
+    <div class="ai-messages"><div class="ai-msg ai-msg-bot"><div class="ai-msg-content">👋 你好！我是这门课程的 AI 助手，关于这门课的任何问题都可以问我哦！</div></div></div>
+    <div class="ai-input-row"><input type="text" id="aiInput" placeholder="输入你的问题..." /><button id="btnAISend">发送</button></div>
+</div>
+<script>
+(function(){var b=document.getElementById('btnAI'),p=document.getElementById('aiPanel'),c=document.getElementById('btnAIClose');if(b)b.addEventListener('click',function(){p.classList.toggle('hidden');});if(c)c.addEventListener('click',function(){p.classList.add('hidden');});})();
+</script>
+</body>
+</html>

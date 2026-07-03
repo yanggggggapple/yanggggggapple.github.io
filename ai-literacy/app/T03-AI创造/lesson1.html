@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>第1课：批判思维 - AI创造</title>
+    <link href="https://fonts.googleapis.cn/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&amp;family=Noto+Serif+SC:wght@500;700;900&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/lesson.css" />
+    <script src="../../js/games.js"></script>
+    <style>
+        /* L1 特有样式 */
+        .hallucination-card {
+            background: var(--paper2);
+            border-radius: 14px;
+            padding: 16px;
+            border-left: 4px solid #e74c3c;
+            margin: 12px 0;
+        }
+        .hallucination-card .hc-quote {
+            font-size: 15px;
+            font-style: italic;
+            color: var(--ink);
+            margin-bottom: 6px;
+        }
+        .hallucination-card .hc-fact {
+            font-size: 13px;
+            color: #27ae60;
+            font-weight: 600;
+        }
+        .hallucination-card .hc-fact::before {
+            content: '✅ 事实：';
+        }
+
+        .bias-case {
+            background: var(--paper);
+            border-radius: 14px;
+            padding: 16px;
+            border: 1px solid var(--rule);
+            margin: 12px 0;
+            transition: all 0.2s;
+            cursor: default;
+        }
+        .bias-case:hover {
+            border-color: var(--gold-bd);
+            box-shadow: var(--shadow);
+        }
+        .bias-case .bc-title {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--ink);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .bias-case .bc-desc {
+            font-size: 14px;
+            color: var(--ink2);
+            line-height: 1.7;
+        }
+        .bias-case .bc-impact {
+            font-size: 13px;
+            color: #c0392b;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--rule);
+            font-weight: 600;
+        }
+
+        .fact-check-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 12px;
+            margin: 12px 0;
+        }
+        .fact-card {
+            background: var(--paper2);
+            border-radius: 14px;
+            padding: 16px;
+            border: 2px solid var(--rule);
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .fact-card:hover {
+            border-color: var(--gold-bd);
+        }
+        .fact-card .fc-statement {
+            font-size: 14px;
+            color: var(--ink);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .fact-card .fc-result {
+            font-size: 13px;
+            font-weight: 700;
+            min-height: 20px;
+        }
+        .fact-card .fc-result.real {
+            color: #27ae60;
+        }
+        .fact-card .fc-result.fake {
+            color: #e74c3c;
+        }
+        .fact-card .fc-btn {
+            margin-top: 8px;
+            padding: 4px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--rule);
+            background: var(--paper);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink2);
+            cursor: pointer;
+            font-family: var(--font-sans);
+            transition: all 0.2s;
+        }
+        .fact-card .fc-btn:hover {
+            background: var(--gold);
+            color: #fff;
+            border-color: var(--gold);
+        }
+        .fact-card.revealed {
+            border-color: var(--gold2);
+        }
+        .fact-card.revealed.real {
+            border-color: #27ae60;
+            background: rgba(46,204,113,0.05);
+        }
+        .fact-card.revealed.fake {
+            border-color: #e74c3c;
+            background: rgba(231,76,60,0.05);
+        }
+
+        .framework-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            margin: 12px 0;
+        }
+        .fw-card {
+            background: var(--paper2);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid var(--rule);
+        }
+        .fw-card .fw-icon { font-size: 32px; }
+        .fw-card .fw-title { font-weight: 700; font-size: 14px; color: var(--ink); margin-top: 6px; }
+        .fw-card .fw-desc { font-size: 12px; color: var(--ink3); margin-top: 4px; line-height: 1.5; }
+
+        @media (max-width: 500px) {
+            .fact-check-grid { grid-template-columns: 1fr; }
+            .framework-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .hallucination-card { padding: 14px; }
+            .bias-case { padding: 14px; }
+            .bias-case .bc-desc { font-size: 13px; }
+            .fact-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 380px) {
+            .fact-grid { grid-template-columns: 1fr; }
+            .hallucination-card { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+
+        <div class="lesson-top">
+            <a href="../../index.html" class="back-link" style="margin-right:8px;">🏠 首页</a>
+            <a href="../../course-detail.html?id=3" class="back-link">← 返回课程</a>
+            <span class="badge">T03 · 第1课</span>
+            <div class="title">🧐 批判思维：AI的谎言与偏见</div>
+            <a href="index.html" class="btn btn-primary" style="text-decoration:none;font-size:13px;padding:6px 16px;margin-left:auto;">🎮 打开互动游戏</a>
+            <div class="goal">🎯 培养批判性思维能力，学会识别AI幻觉和数据偏见，建立对AI技术的理性认知</div>
+        </div>
+
+        <!-- ===== 幻灯片容器 ===== -->
+        <div id="slides">
+
+        <!-- Slide 1：AI也会"说谎" -->
+        <div class="slide active" data-slide="0">
+        <div class="lesson-card">
+            <h3>🤥 Part 1：AI也会"说谎"？</h3>
+            <p class="desc">
+                AI虽然强大，但<b>它并不完美</b>。有时候AI会自信满满地说出一些<b>完全错误</b>的话——这就是<strong style="color:#e74c3c;">AI幻觉（Hallucination）</strong>。
+            </p>
+            <div class="hallucination-card">
+                <div class="hc-quote">"《三体》是刘慈欣在1999年写的一部科幻小说。"</div>
+                <div class="hc-fact">《三体》第一部首次发表在2006年《科幻世界》杂志上，2008年正式出版。AI把时间说错了！</div>
+            </div>
+            <div class="hallucination-card" style="border-left-color:#e67e22;">
+                <div class="hc-quote">"企鹅生活在北极，它们和北极熊是邻居。"</div>
+                <div class="hc-fact">企鹅只生活在南半球（南极及周边地区），北极没有企鹅！</div>
+            </div>
+            <p class="desc">
+                <b>💡 关键认知：</b>AI的"自信"不等于"正确"。AI生成内容时，是在<strong>预测最可能出现的词语序列</strong>，而不是在"理解"和"核实"信息。我们必须用批判的眼光审视AI的输出。
+            </p>
+        </div>
+        </div>
+
+        <!-- Slide 2：数据偏见 -->
+        <div class="slide" data-slide="1">
+        <div class="lesson-card">
+            <h3>⚖️ Part 2：训练数据的偏见</h3>
+            <p class="desc">
+                AI模型是从大量人类数据中学习的。<b>如果训练数据本身存在偏见，AI也会继承并放大这些偏见</b>。这不是AI"学坏了"，而是数据的问题。
+            </p>
+            <div class="bias-case">
+                <div class="bc-title">🏢 案例：招聘算法偏见</div>
+                <div class="bc-desc">
+                    某科技公司使用AI筛选简历，算法自动<strong>降低了女性候选人的排名</strong>。原因？训练数据来自该公司过去10年的招聘记录，而这家公司历史上男性工程师占绝大多数。AI学到了"男性更可能被录用"的虚假关联。
+                </div>
+                <div class="bc-impact">⚠️ 影响：加剧性别不平等，错失优秀女性人才</div>
+            </div>
+            <div class="bias-case">
+                <div class="bc-title">📱 案例：推荐系统的"信息茧房"</div>
+                <div class="bc-desc">
+                    短视频推荐算法发现你喜欢看某一类内容后，会<strong>不断推送相似内容</strong>。久而久之，你的信息视野越来越窄。更严重的是，如果算法发现"有争议的内容更容易吸引点击"，它就会推送更多极端内容。
+                </div>
+                <div class="bc-impact">⚠️ 影响：加剧社会对立，限制认知多样性</div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Slide 3：深度案例分析 -->
+        <div class="slide" data-slide="2">
+        <div class="lesson-card">
+            <h3>🔍 Part 3：深度案例分析</h3>
+            <p class="desc">
+                让我们深入分析两个真实世界中的AI偏见案例，理解偏见如何产生以及我们能做什么。
+            </p>
+
+            <div class="bias-case" style="border-left:4px solid #3498db;">
+                <div class="bc-title">🏥 医疗AI：肤色偏误</div>
+                <div class="bc-desc">
+                    一项研究发现，某商用医疗AI系统在诊断皮肤癌时，<b>对深色皮肤的准确率显著低于浅色皮肤</b>。原因：训练数据中深色皮肤图片占比不足5%。这个系统如果投入使用，会严重危害深色皮肤患者的健康。
+                </div>
+                <div class="bc-impact" style="color:#2980b9;">🔑 教训：训练数据的代表性至关重要！</div>
+            </div>
+
+            <div class="bias-case" style="border-left:4px solid #9b59b6;">
+                <div class="bc-title">📝 语言模型：职业性别关联</div>
+                <div class="bc-desc">
+                    测试发现，当让AI完成"<b>医生</b>是____，<b>护士</b>是____"这样的句子时，AI更倾向于将"医生"关联到男性，将"护士"关联到女性。这种<b>性别刻板印象</b>源自训练数据中的社会偏见。
+                </div>
+                <div class="bc-impact" style="color:#8e44ad;">🔑 教训：AI反映的是社会现实，但我们可以改变它</div>
+            </div>
+
+            <p class="desc">
+                <b>💬 讨论：</b>如果你正在开发一个AI系统，你会采取哪些措施来减少偏见？
+            </p>
+        </div>
+        </div>
+
+        <!-- Slide 4：事实核查练习 -->
+        <div class="slide" data-slide="3">
+        <div class="lesson-card">
+            <h3>✅ Part 4：事实核查挑战</h3>
+            <p class="desc">
+                下面是一些AI生成的"事实"。点击"核查"按钮，判断它是<b>真实</b>的还是<b>AI幻觉</b>！
+            </p>
+            <div class="fact-check-grid">
+                <div class="fact-card" id="fc1">
+                    <div class="fc-statement">💧 "水在100°C时沸腾（标准大气压下）"</div>
+                    <div class="fc-result" id="fc1r"></div>
+                    <button class="fc-btn" onclick="revealFact('fc1', true)">🔍 核查</button>
+                </div>
+                <div class="fact-card" id="fc2">
+                    <div class="fc-statement">🌍 "地球是太阳系中最大的行星"</div>
+                    <div class="fc-result" id="fc2r"></div>
+                    <button class="fc-btn" onclick="revealFact('fc2', false)">🔍 核查</button>
+                </div>
+                <div class="fact-card" id="fc3">
+                    <div class="fc-statement">🧬 "人类DNA有约30亿个碱基对"</div>
+                    <div class="fc-result" id="fc3r"></div>
+                    <button class="fc-btn" onclick="revealFact('fc3', true)">🔍 核查</button>
+                </div>
+                <div class="fact-card" id="fc4">
+                    <div class="fc-statement">🏛️ "长城是唯一能从太空看到的人造建筑"</div>
+                    <div class="fc-result" id="fc4r"></div>
+                    <button class="fc-btn" onclick="revealFact('fc4', false)">🔍 核查</button>
+                </div>
+            </div>
+            <p class="desc" style="margin-top:8px;">
+                <b>🎯 练习：</b>从互联网找一段AI生成的内容，尝试用搜索引擎验证它的真实性。
+            </p>
+        </div>
+        </div>
+
+        <!-- Slide 5：批判性思维框架 -->
+        <div class="slide" data-slide="4">
+        <div class="lesson-card">
+            <h3>🧠 Part 5：批判性思维框架</h3>
+            <p class="desc">
+                面对AI生成的信息，我们可以用以下"<b>C-H-E-C-K</b>"框架来保持理性审视：
+            </p>
+            <div class="framework-grid">
+                <div class="fw-card">
+                    <div class="fw-icon">❓</div>
+                    <div class="fw-title">C — 质疑 (Challenge)</div>
+                    <div class="fw-desc">不要轻易接受AI的输出，先问"这合理吗？"</div>
+                </div>
+                <div class="fw-card">
+                    <div class="fw-icon">🔍</div>
+                    <div class="fw-title">H — 查证 (Verify)</div>
+                    <div class="fw-desc">用可靠来源交叉验证AI提供的信息</div>
+                </div>
+                <div class="fw-card">
+                    <div class="fw-icon">🎯</div>
+                    <div class="fw-title">E — 评估 (Evaluate)</div>
+                    <div class="fw-desc">评估信息来源的可信度和潜在偏见</div>
+                </div>
+                <div class="fw-card">
+                    <div class="fw-icon">🔄</div>
+                    <div class="fw-title">C — 对比 (Compare)</div>
+                    <div class="fw-desc">对比多个AI或来源的回答，找出一致性</div>
+                </div>
+                <div class="fw-card">
+                    <div class="fw-icon">💡</div>
+                    <div class="fw-title">K — 知识 (Knowledge)</div>
+                    <div class="fw-desc">建立自己的知识体系，提升判断力</div>
+                </div>
+            </div>
+            <p class="desc">
+                <b>📝 作业：</b>选择三个AI生成的陈述，用C-H-E-C-K框架逐一分析，写一份简短的"AI谎言与偏见分析报告"。
+            </p>
+        </div>
+        </div>
+
+        <!-- Slide 6：小结 -->
+        <div class="slide" data-slide="5">
+        <div class="lesson-card">
+            <h3>🏆 闯关挑战</h3>
+            <p class="desc">检验你的收获！<span class="game-tip">⭐ 拿满分吧</span></p>
+            <div class="game-zone" id="gameSummaryQuiz"></div>
+        </div>
+        </div>
+
+        </div><!-- /slides -->
+
+        <!-- 幻灯片导航 -->
+        <div class="slide-nav">
+            <button id="btnPrev" onclick="goSlide(-1)">◀ 上一页</button>
+            <div class="slide-dots" id="slideDots"></div>
+            <span class="slide-counter" id="slideCounter">1 / 6</span>
+            <button id="btnNext" onclick="goSlide(1)">下一页 ▶</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== 幻灯片导航 =====
+        var currentSlide = 0;
+        var totalSlides = document.querySelectorAll('.slide').length;
+
+        function goSlide(dir) {
+            var slides = document.querySelectorAll('.slide');
+            slides[currentSlide].classList.remove('active');
+            currentSlide = Math.min(Math.max(currentSlide + dir, 0), totalSlides - 1);
+            slides[currentSlide].classList.add('active');
+            updateNav();
+        }
+
+        function updateNav() {
+            document.getElementById('slideCounter').textContent = (currentSlide + 1) + ' / ' + totalSlides;
+            document.getElementById('btnPrev').disabled = currentSlide === 0;
+            document.getElementById('btnNext').disabled = currentSlide === totalSlides - 1;
+            var dots = document.getElementById('slideDots');
+            dots.innerHTML = '';
+            for (var i = 0; i < totalSlides; i++) {
+                var d = document.createElement('span');
+                d.className = 'slide-dot' + (i === currentSlide ? ' active' : '');
+                d.onclick = (function(idx) { return function() { goSlide(idx - currentSlide); }; })(i);
+                dots.appendChild(d);
+            }
+        }
+        updateNav();
+
+        // ===== 事实核查 =====
+        function revealFact(cardId, isReal) {
+            var card = document.getElementById(cardId);
+            if (card.classList.contains('revealed')) return;
+            card.classList.add('revealed');
+            var resultEl = document.getElementById(cardId + 'r');
+            if (isReal) {
+                card.classList.add('real');
+                resultEl.className = 'fc-result real';
+                resultEl.textContent = '✅ 这是真实的！';
+            } else {
+                card.classList.add('fake');
+                resultEl.className = 'fc-result fake';
+                resultEl.textContent = '❌ 这是AI幻觉！';
+            }
+            // 禁用按钮
+            card.querySelector('.fc-btn').disabled = true;
+            card.querySelector('.fc-btn').textContent = '✓ 已核查';
+            card.querySelector('.fc-btn').style.opacity = '0.5';
+        }
+
+    // ===== 快速问答 =====
+    Game.quickQuiz('gameSummaryQuiz', [
+      {q:'什么是AI幻觉？', options:['AI在睡觉时做梦','AI自信地输出错误信息','AI假装不会回答问题'], answer:1, feedback:'正确！AI幻觉就是AI自信地输出错误信息', wrongFeedback:'AI幻觉是指AI会自信地说出错误的信息'},
+      {q:'C-H-E-C-K框架中第一个C代表什么？', options:['查证','对比','质疑'], answer:2, feedback:'对！C代表质疑（Challenge）', wrongFeedback:'C代表质疑（Challenge），不要轻易接受AI的输出'},
+      {q:'训练数据的偏见会导致什么？', options:['AI更准确','AI做出不公平决策','AI无法工作'], answer:1, feedback:'正确！偏见会导致AI做出不公平决策', wrongFeedback:'训练数据的偏见会让AI继承并放大这些偏见'},
+      {q:'面对AI生成的信息，我们应该怎么做？', options:['完全相信','用批判性思维审视','从不使用'], answer:1, feedback:'对！要用批判性思维审视AI的输出', wrongFeedback:'我们要用批判的眼光审视AI生成的信息'},
+    ]);
+    </script>
+<script src="../../js/courses-data.js"></script>
+<button class="ai-assist-btn" id="btnAI" title="AI 课程助手">🤖</button>
+<div class="ai-panel hidden" id="aiPanel">
+    <div class="ai-panel-header"><span>🤖 AI 课程助手</span><button class="ai-close" id="btnAIClose">✕</button></div>
+    <div class="ai-messages"><div class="ai-msg ai-msg-bot"><div class="ai-msg-content">👋 你好！我是这门课程的 AI 助手，关于这门课的任何问题都可以问我哦！</div></div></div>
+    <div class="ai-input-row"><input type="text" id="aiInput" placeholder="输入你的问题..." /><button id="btnAISend">发送</button></div>
+</div>
+<script>
+(function(){var b=document.getElementById('btnAI'),p=document.getElementById('aiPanel'),c=document.getElementById('btnAIClose');if(b)b.addEventListener('click',function(){p.classList.toggle('hidden');});if(c)c.addEventListener('click',function(){p.classList.add('hidden');});})();
+</script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>第1课：认识AI - AI启蒙</title>
+    <link href="https://fonts.googleapis.cn/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&amp;family=Noto+Serif+SC:wght@500;700;900&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/lesson.css" />
+    <script src="../../js/games.js"></script>
+    <style>
+        .riddle-box { background: var(--paper2); border-radius: 16px; padding: 24px 20px; text-align: center; border: 2px dashed var(--gold-bd); margin: 14px auto; max-width: 420px; }
+        .riddle-box .riddle-icon { font-size: 56px; display: block; margin-bottom: 8px; }
+        .riddle-box .riddle-text { font-size: 17px; color: var(--ink); line-height: 1.8; }
+        .guess-grid { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 12px 0; }
+        .guess-item { width: 110px; padding: 12px 8px; border-radius: 14px; background: var(--paper2); border: 2px solid var(--rule); text-align: center; cursor: pointer; transition: all 0.2s; }
+        .guess-item:hover { border-color: var(--gold-bd); transform: translateY(-3px); box-shadow: var(--shadow2); }
+        .guess-item .gi-icon { font-size: 32px; display: block; margin-bottom: 3px; }
+        .guess-item .gi-label { font-size: 13px; color: var(--ink2); font-weight: 600; }
+        .guess-item.selected { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-bd); }
+        .guess-item.revealed-ai { border-color: var(--gold); background: var(--gold-bg); opacity: 0.6; }
+        .guess-item.revealed-human { border-color: #e74c3c; background: rgba(231,76,60,0.06); opacity: 0.6; }
+        .guess-buttons { display: flex; gap: 10px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+        .guess-feedback { text-align: center; font-size: 14px; font-weight: 600; margin-top: 8px; min-height: 24px; }
+        .dream-btns { display: flex; flex-direction: column; gap: 8px; max-width: 360px; margin: 12px auto; }
+        .dream-btn { padding: 12px 20px; border-radius: 14px; border: 2px solid var(--rule); background: var(--paper2); font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s; font-family: var(--font-sans); color: var(--ink2); }
+        .dream-btn:hover { border-color: var(--gold); background: var(--gold-bg); transform: translateY(-1px); }
+        .dream-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+        .dream-result { display: none; padding: 16px; border-radius: 14px; text-align: center; margin-top: 10px; background: var(--gold-bg); border: 1px solid var(--gold-bd); }
+        .dream-result.show { display: block; animation: fadeIn 0.3s ease; }
+        .game-box { padding: 12px 0; }
+        #gameContainer2 .guess-score-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+        @keyframes fadeIn { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 500px) { .guess-item { width: 85px; padding: 10px 6px; } .guess-item .gi-icon { font-size: 26px; } .guess-item .gi-label { font-size: 11px; } }
+        @media (max-width: 768px) {
+            .guess-item { width: calc(50% - 6px); }
+        }
+        @media (max-width: 380px) {
+            .guess-item { width: 100%; }
+            .guess-buttons { flex-direction: column; align-items: center; }
+            .dream-btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="lesson-top">
+            <a href="../../course-detail.html?id=1" class="back-link">← 返回课程</a>
+            <span class="badge">T01 · 第1课</span>
+            <div class="title">🧠 认识AI</div>
+            <a href="index.html" class="btn btn-primary" style="text-decoration:none;font-size:13px;padding:6px 16px;margin-left:auto;">🎮 互动游戏</a>
+            <div class="goal">🎯 通过趣味互动认识AI基本概念</div>
+        </div>
+        <div id="slides">
+
+        <div class="slide active" data-slide="0">
+        <div class="lesson-card">
+            <h3>🎮 Part 1：猜谜语</h3>
+            <p class="desc">🤔 <b>它能听懂你说话，能回答问题，还能帮你画画——但它没有心跳，也不需要吃饭睡觉。它是什么？</b></p>
+            <div class="riddle-box">
+                <div class="riddle-icon">🤖</div>
+                <div class="riddle-text" id="riddleText">🤔 点击按钮揭晓答案！</div>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="showRiddleAnswer()">💡 揭晓答案</button>
+                <button class="btn btn-secondary" onclick="resetRiddle()">🔄 重新猜</button>
+            </div>
+            <div id="riddleAnswer" style="display:none;text-align:center;font-size:17px;font-weight:700;color:var(--gold2);margin-top:12px;animation:fadeIn 0.3s ease;">
+                🎉 答案就是 <span style="font-size:24px;">AI（人工智能）</span>！机器学会像人一样思考！
+            </div>
+        </div>
+        </div>
+
+        <div class="slide" data-slide="1">
+        <div class="lesson-card">
+            <h3>🧩 Part 2：人类 vs AI 分类挑战</h3>
+            <p class="desc">点击卡片，分到对应区域！<span class="game-tip">🎯 试试看</span></p>
+            <div class="game-zone" id="gameContainer1"></div>
+        </div>
+        </div>
+
+        <div class="slide" data-slide="2">
+        <div class="lesson-card">
+            <h3>💭 Part 3：AI会做梦吗？</h3>
+            <p class="desc">小朋友们都会做梦。AI也会吗？🤔 来选你的答案！</p>
+            <div class="dream-btns">
+                <button class="dream-btn" onclick="dreamVote('yes')">🌙 AI会做梦！</button>
+                <button class="dream-btn" onclick="dreamVote('no')">☀️ AI不会做梦！</button>
+                <button class="dream-btn" onclick="dreamVote('maybe')">🤷 可能吧？</button>
+            </div>
+            <div class="dream-result" id="dreamResult">
+                <div style="font-size:28px;margin-bottom:4px;">🔍</div>
+                <div style="font-weight:700;font-size:16px;color:var(--ink);">AI不会做梦！</div>
+                <div style="font-size:14px;color:var(--ink2);margin-top:4px;">AI不需要睡觉，一直在处理数据。<br/>但科学家可以让AI"想象"出新图片——有点像"白日梦"！😄</div>
+            </div>
+        </div>
+        </div>
+
+        <div class="slide" data-slide="3">
+        <div class="lesson-card">
+            <h3>🎯 Part 4：猜一猜——这是AI吗？</h3>
+            <p class="desc">选择一个物品，猜它是 <b>🤖 AI做的</b> 还是 <b>🧑 人类做的</b>！</p>
+            <div id="gameContainer2">
+                <div id="guessScoreBarContainer"></div>
+                <div class="guess-grid" id="guessGrid"></div>
+                <div class="guess-buttons">
+                    <button class="btn btn-primary" onclick="guessVote('ai')">🤖 这是AI</button>
+                    <button class="btn btn-secondary" onclick="guessVote('human')">🧑 这是人类</button>
+                    <button class="btn btn-secondary" onclick="resetGuess()">🔄 重新来</button>
+                </div>
+                <div class="guess-feedback" id="guessFeedback"></div>
+            </div>
+        </div>
+        </div>
+
+        <div class="slide" data-slide="4">
+        <div class="lesson-card">
+            <h3>📝 Part 5：🏆 闯关挑战</h3>
+            <p class="desc">学完啦！来答题闯关！<span class="game-tip">⭐ 看你拿几分</span></p>
+            <div class="game-zone" id="gameContainer3"></div>
+        </div>
+        </div>
+
+        </div><!-- /slides -->
+
+        <div class="slide-nav">
+            <button id="btnPrev">◀ 上一页</button>
+            <div class="slide-dots" id="slideDots"></div>
+            <span class="slide-counter" id="slideCounter">1 / 5</span>
+            <button id="btnNext">下一页 ▶</button>
+        </div>
+    </div>
+
+    <script>
+// ===== Slide Navigation (独立运行，不受游戏影响) =====
+var s=document.querySelectorAll(".slide"),n=s.length,c=0,d=document.getElementById("slideDots");
+for(var i=0;i<n;i++){(function(j){var x=document.createElement("div");x.className="slide-dot"+(j===0?" active":"");x.onclick=function(){g(j);};d.appendChild(x);})(i);}
+function g(i){if(i<0||i>=n)return;s[c].className=s[c].className.replace("active","").trim();d.children[c].className=d.children[c].className.replace("active","").trim();c=i;s[c].className+=" active";d.children[c].className+=" active";document.getElementById("btnPrev").disabled=c===0;document.getElementById("btnNext").disabled=c===n-1;document.getElementById("slideCounter").textContent=(c+1)+" / "+n;}
+document.getElementById("btnPrev").onclick=function(){g(c-1);};
+document.getElementById("btnNext").onclick=function(){g(c+1);};
+g(0);
+</script>
+<script>
+// ===== Part 1: Riddle =====
+function showRiddleAnswer() { document.getElementById('riddleAnswer').style.display='block'; document.getElementById('riddleText').textContent='🤖 就是 AI（人工智能）！'; }
+function resetRiddle() { document.getElementById('riddleAnswer').style.display='none'; document.getElementById('riddleText').textContent='🤔 点击按钮揭晓答案！'; }
+
+// ===== Part 2: CardSort =====
+try { Game.cardSort('gameContainer1', {
+  zones: [{icon:'🧑',label:'人类特征'},{icon:'🤖',label:'AI特征'}],
+  items: [
+    {icon:'😊',label:'有真实情感',zone:0},{icon:'🍚',label:'需要吃饭睡觉',zone:0},
+    {icon:'😄',label:'会感到开心难过',zone:0},{icon:'🤝',label:'会交朋友',zone:0},
+    {icon:'💡',label:'有自己的想法',zone:0},{icon:'⚙️',label:'模拟人类行为',zone:1},
+    {icon:'⚡',label:'用电不用吃饭',zone:1},{icon:'📋',label:'按程序运行',zone:1},
+    {icon:'👨‍🏫',label:'需要人类教它',zone:1},{icon:'🎭',label:'没有真实情感',zone:1}
+  ],
+  onComplete:function(c,t){setTimeout(function(){document.getElementById('btnNext').disabled=false;},500);}
+}); }catch(e){}
+
+// ===== Part 3: Dream Vote =====
+var dreamVotes={yes:0,no:0,maybe:0},dreamVoted=false;
+function dreamVote(t){if(dreamVoted)return;dreamVoted=true;dreamVotes[t]++;document.getElementById('dreamResult').classList.add('show');document.querySelectorAll('.dream-btn').forEach(function(b){b.disabled=true;});}
+
+// ===== Part 4: Guess Game =====
+var guessScoreBar=null; try{guessScoreBar=Game.ScoreBar('guessScoreBarContainer',{total:8});}catch(e){}
+var guessItems=[
+  {icon:'🏃',label:'跑步锻炼',answer:'human',tip:'跑步需要身体'},
+  {icon:'📸',label:'照片识别',answer:'ai',tip:'AI快速识别照片'},
+  {icon:'🎵',label:'弹钢琴',answer:'human',tip:'弹琴需要手指和情感'},
+  {icon:'🗣️',label:'语音对话',answer:'ai',tip:'Siri、小爱都是AI'},
+  {icon:'🍳',label:'做早餐',answer:'human',tip:'做饭要动手'},
+  {icon:'🚗',label:'自动驾驶',answer:'ai',tip:'AI驾驶汽车'},
+  {icon:'🤗',label:'拥抱朋友',answer:'human',tip:'拥抱需要情感'},
+  {icon:'🧮',label:'快速算数',answer:'ai',tip:'AI算得又快又准'}
+];
+var guessSelected=-1,guessRevealed=[];
+for(var i=0;i<guessItems.length;i++)guessRevealed[i]=false;
+function renderGuess(){try{var gr=document.getElementById('guessGrid');if(!gr)return;gr.innerHTML='';for(var i=0;i<guessItems.length;i++){var it=guessItems[i],el=document.createElement('div');el.className='guess-item';if(guessRevealed[i])el.classList.add('revealed-'+it.answer);if(guessSelected===i)el.classList.add('selected');el.innerHTML='<span class="gi-icon">'+it.icon+'</span><span class="gi-label">'+it.label+'</span>';el.onclick=(function(idx){return function(){if(guessRevealed[idx])return;if(guessSelected>=0)document.querySelectorAll('.guess-item')[guessSelected].classList.remove('selected');guessSelected=idx;this.classList.add('selected');document.getElementById('guessFeedback').textContent='';};})(i);gr.appendChild(el);}}catch(e){}}
+function guessVote(type){if(guessSelected<0){document.getElementById('guessFeedback').textContent='👆 先选一个物品！';return;}if(guessRevealed[guessSelected])return;var it=guessItems[guessSelected];guessRevealed[guessSelected]=true;if(it.answer===type){if(guessScoreBar)guessScoreBar.addCorrect();document.getElementById('guessFeedback').innerHTML='✅ 正确！'+it.tip;}else{if(guessScoreBar)guessScoreBar.addWrong();document.getElementById('guessFeedback').innerHTML='❌ 不对哦！'+it.tip;}guessSelected=-1;renderGuess();}
+function resetGuess(){guessSelected=-1;for(var i=0;i<guessItems.length;i++)guessRevealed[i]=false;document.getElementById('guessFeedback').textContent='';if(guessScoreBar)guessScoreBar.reset();renderGuess();}
+renderGuess();
+
+// ===== Part 5: Summary Quiz =====
+try { Game.summaryQuiz('gameContainer3', [
+  {q:'AI是什么的缩写？',options:['人工智能','人工智慧','机器智能'],answer:0},
+  {q:'AI有真实情感吗？',options:['有','没有','有时候有'],answer:1},
+  {q:'AI需要什么才能工作？',options:['吃饭','睡觉','用电'],answer:2},
+  {q:'人类和AI谁有真实情感？',options:['AI','人类','都有'],answer:1},
+  {q:'AI需要人类教它吗？',options:['需要','不需要','天生就会'],answer:0}
+]); }catch(e){}
+</script>
+    <script src="../../js/courses-data.js"></script>
+
+    <button class="ai-assist-btn" id="btnAI" title="AI 课程助手">🤖</button>
+    <div class="ai-panel hidden" id="aiPanel">
+        <div class="ai-panel-header"><span>🤖 AI 课程助手</span><button class="ai-close" id="btnAIClose">✕</button></div>
+        <div class="ai-messages"><div class="ai-msg ai-msg-bot"><div class="ai-msg-content">👋 你好！我是这门课的 AI 助手，有什么问题都可以问我！</div></div></div>
+        <div class="ai-input-row"><input type="text" id="aiInput" placeholder="输入你的问题..." /><button id="btnAISend">发送</button></div>
+    </div>
+    <script>(function(){var b=document.getElementById('btnAI'),p=document.getElementById('aiPanel'),c=document.getElementById('btnAIClose');if(b)b.addEventListener('click',function(){p.classList.toggle('hidden');});if(c)c.addEventListener('click',function(){p.classList.add('hidden');});})();</script>
+</body>
+</html>

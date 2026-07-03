@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>第2课：对比评测 - AI应用</title>
+  <link href="https://fonts.googleapis.cn/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/lesson.css" />
+  <script src="../../js/games.js"></script>
+  <style>
+    /* L2 特有样式 */
+
+    .tool-card {
+      background: var(--paper2); border-radius: 12px;
+      padding: 14px 16px; border: 1px solid var(--rule);
+      margin-bottom: 10px;
+    }
+    .tool-card .t-header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 6px;
+    }
+    .tool-card .t-icon { font-size: 24px; }
+    .tool-card .t-name { font-weight: 700; color: var(--ink); font-size: 16px; }
+    .tool-card .t-tag {
+      font-size: 11px; font-weight: 600;
+      padding: 2px 10px; border-radius: 20px;
+      background: var(--gold-bg); color: var(--gold2);
+    }
+
+    .eval-table {
+      width: 100%; border-collapse: collapse;
+      margin: 12px 0; font-size: 13px;
+    }
+    .eval-table th, .eval-table td {
+      padding: 8px 12px; border: 1px solid var(--rule);
+      text-align: center;
+    }
+    .eval-table th {
+      background: var(--gold-bg); color: var(--gold2);
+      font-weight: 700;
+    }
+    .eval-table td { background: var(--paper); }
+    .eval-table .rating {
+      font-size: 18px;
+    }
+    .eval-table .task-cell {
+      text-align: left; font-weight: 600; color: var(--ink);
+    }
+
+    .passport-section {
+      background: var(--paper2); border-radius: 14px;
+      padding: 18px; border: 2px dashed var(--gold-bd);
+      margin: 12px 0;
+    }
+    .passport-section .pp-title {
+      font-size: 18px; font-weight: 700; color: var(--ink);
+      text-align: center; margin-bottom: 12px;
+      font-family: var(--font-serif);
+    }
+    .passport-field {
+      margin-bottom: 10px;
+    }
+    .passport-field label {
+      display: block; font-size: 13px; font-weight: 600;
+      color: var(--ink2); margin-bottom: 4px;
+    }
+    .passport-field input, .passport-field textarea, .passport-field select {
+      width: 100%; padding: 8px 12px; border-radius: 10px;
+      border: 1px solid var(--rule); font-size: 14px;
+      font-family: var(--font-sans); background: var(--paper);
+      outline: none;
+    }
+    .passport-field input:focus, .passport-field textarea:focus {
+      border-color: var(--gold);
+    }
+    .passport-field textarea { min-height: 50px; resize: vertical; }
+
+    .criteria-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      margin: 12px 0;
+    }
+    .criterion {
+      background: var(--paper2); border-radius: 12px;
+      padding: 14px; border: 1px solid var(--rule);
+      text-align: center;
+    }
+    .criterion .c-icon { font-size: 28px; display: block; margin-bottom: 4px; }
+    .criterion .c-title { font-weight: 700; color: var(--ink); font-size: 15px; }
+    .criterion .c-desc { font-size: 13px; color: var(--ink3); margin-top: 4px; }
+
+    .tool-row {
+      display: flex; gap: 12px; flex-wrap: wrap;
+      margin: 10px 0;
+    }
+    .tool-item {
+      flex: 1; min-width: 120px;
+      background: var(--paper2); border-radius: 12px;
+      padding: 14px; border: 1px solid var(--rule);
+      text-align: center; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tool-item:hover { border-color: var(--gold); }
+    .tool-item.selected { border-color: var(--gold); background: var(--gold-bg); }
+    .tool-item .ti-icon { font-size: 32px; display: block; margin-bottom: 4px; }
+    .tool-item .ti-name { font-weight: 700; color: var(--ink); font-size: 14px; }
+
+    @media (max-width: 600px) {
+      .criteria-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .ai-cards { grid-template-columns: 1fr 1fr; }
+      .tool-item { padding: 14px; }
+      .eval-table { font-size: 12px; }
+      .eval-table td, .eval-table th { padding: 8px; }
+      .passport-section { padding: 14px; }
+    }
+    @media (max-width: 380px) {
+      .ai-cards { grid-template-columns: 1fr; }
+      .tool-item { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="lesson-top">
+      <a href="../../course-detail.html?id=2" class="back-link">← 返回课程</a>
+      <span class="badge">T02 · 第2课</span>
+      <div class="title">🔍 对比评测</div>
+      <a href="index.html" class="btn btn-primary" style="text-decoration:none;font-size:13px;padding:6px 16px;margin-left:auto;">🎮 打开互动游戏</a>
+      <div class="goal">🎯 学会对比评测不同AI工具，培养批判性思维和工具选择能力，建立个人AI工具使用体系</div>
+    </div>
+
+    <div id="slides">
+
+    <!-- Slide 1：热身 - 你用过哪些AI工具 -->
+    <div class="slide active" data-slide="0">
+      <div class="lesson-card">
+        <h3>🗣️ Part 1：你用过哪些AI工具？</h3>
+        <p class="desc">
+          来，先说说你都用过哪些AI工具？<b>文心一言？通义千问？Kimi？豆包？ChatGPT？</b>
+        </p>
+        <div class="tool-row">
+          <div class="tool-item" onclick="selectTool(this)">
+            <span class="ti-icon">🐻</span>
+            <span class="ti-name">文心一言</span>
+          </div>
+          <div class="tool-item" onclick="selectTool(this)">
+            <span class="ti-icon">🌐</span>
+            <span class="ti-name">通义千问</span>
+          </div>
+          <div class="tool-item" onclick="selectTool(this)">
+            <span class="ti-icon">📄</span>
+            <span class="ti-name">Kimi</span>
+          </div>
+          <div class="tool-item" onclick="selectTool(this)">
+            <span class="ti-icon">🫘</span>
+            <span class="ti-name">豆包</span>
+          </div>
+          <div class="tool-item" onclick="selectTool(this)">
+            <span class="ti-icon">💬</span>
+            <span class="ti-name">ChatGPT</span>
+          </div>
+        </div>
+        <div id="toolFeedback" class="desc" style="margin-top:8px;color:var(--ink3);">
+          👆 点击上面的工具，说说你用它的感受！
+        </div>
+        <p class="desc" style="margin-top:10px;">
+          🧐 <b>思考：</b>不同的AI工具有什么不同？哪个更好用？
+          今天我们就来当 <b>"AI评测师"</b>，给它们做个专业测评！
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 2：新知识 - 如何评测AI工具 -->
+    <div class="slide" data-slide="1">
+      <div class="lesson-card">
+        <h3>📋 Part 2：评测AI工具的标准</h3>
+        <p class="desc">
+          评测AI工具就像给班级同学做评价，要从 <b>多个方面</b> 来看。
+          我们使用以下 <b>5个标准</b> 来评测：
+        </p>
+        <div class="criteria-grid">
+          <div class="criterion">
+            <span class="c-icon">🎯</span>
+            <div class="c-title">准确性</div>
+            <div class="c-desc">回答是否正确？有没有错误信息？</div>
+          </div>
+          <div class="criterion">
+            <span class="c-icon">⚡</span>
+            <div class="c-title">速度</div>
+            <div class="c-desc">回答快不快？需要等多久？</div>
+          </div>
+          <div class="criterion">
+            <span class="c-icon">💡</span>
+            <div class="c-title">创造性</div>
+            <div class="c-desc">答案有没有创意？能不能举一反三？</div>
+          </div>
+          <div class="criterion">
+            <span class="c-icon">📝</span>
+            <div class="c-title">清晰度</div>
+            <div class="c-desc">回答是否容易理解？条理清楚吗？</div>
+          </div>
+          <div class="criterion" style="grid-column:1/-1;">
+            <span class="c-icon">😊</span>
+            <div class="c-title">综合体验</div>
+            <div class="c-desc">整体用起来感觉如何？愿意推荐给朋友吗？</div>
+          </div>
+        </div>
+        <div class="desc" style="background:var(--gold-bg);border-radius:10px;padding:10px 14px;border:1px solid var(--gold-bd);">
+          <b>💡 评测方法：</b>用同样的任务去问不同的AI工具，分别打分，对比结果！
+          就像用同一份试卷考不同的同学，才能公平比较。
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3：实践 - 同任务评测 -->
+    <div class="slide" data-slide="2">
+      <div class="lesson-card">
+        <h3>🔬 Part 3：一起来评测！</h3>
+        <p class="desc">
+          我们用同样的任务去问不同的AI工具，记录它们的表现。
+          任务：<b>"用简单的话解释黑洞是什么，适合9岁小朋友理解"</b>
+        </p>
+        <p class="desc" style="font-weight:700;color:var(--ink);font-size:15px;">
+          下面是同学的评测记录示例：
+        </p>
+        <div class="tool-card">
+          <div class="t-header">
+            <span class="t-icon">🐻</span>
+            <span class="t-name">文心一言</span>
+            <span class="t-tag">评测结果</span>
+          </div>
+          <div style="font-size:14px;color:var(--ink2);line-height:1.7;">
+            <div>🎯 准确性：⭐⭐⭐⭐ 基本正确，用了比喻</div>
+            <div>⚡ 速度：⭐⭐⭐⭐ 很快，3秒</div>
+            <div>💡 创造性：⭐⭐⭐ 中规中矩</div>
+            <div>📝 清晰度：⭐⭐⭐⭐ 适合小朋友</div>
+            <div>😊 综合：⭐⭐⭐⭐</div>
+          </div>
+        </div>
+        <div class="tool-card">
+          <div class="t-header">
+            <span class="t-icon">🌐</span>
+            <span class="t-name">通义千问</span>
+            <span class="t-tag">评测结果</span>
+          </div>
+          <div style="font-size:14px;color:var(--ink2);line-height:1.7;">
+            <div>🎯 准确性：⭐⭐⭐⭐⭐ 非常准确，还有例子</div>
+            <div>⚡ 速度：⭐⭐⭐⭐ 较快，4秒</div>
+            <div>💡 创造性：⭐⭐⭐⭐ 用了有趣的比喻</div>
+            <div>📝 清晰度：⭐⭐⭐⭐⭐ 条理清晰</div>
+            <div>😊 综合：⭐⭐⭐⭐⭐</div>
+          </div>
+        </div>
+        <div class="tool-card">
+          <div class="t-header">
+            <span class="t-icon">📄</span>
+            <span class="t-name">Kimi</span>
+            <span class="t-tag">评测结果</span>
+          </div>
+          <div style="font-size:14px;color:var(--ink2);line-height:1.7;">
+            <div>🎯 准确性：⭐⭐⭐⭐ 正确，但稍微复杂</div>
+            <div>⚡ 速度：⭐⭐⭐ 中等，6秒</div>
+            <div>💡 创造性：⭐⭐⭐⭐ 解释很有画面感</div>
+            <div>📝 清晰度：⭐⭐⭐ 部分句子偏长</div>
+            <div>😊 综合：⭐⭐⭐⭐</div>
+          </div>
+        </div>
+        <p class="desc" style="margin-top:8px;">
+          📝 <b>你的任务：</b>回家后选一个任务，分别用3款不同的AI工具测试，
+          用下面的评测表记录结果！
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 4：对比 - 评测结果表 -->
+    <div class="slide" data-slide="3">
+      <div class="lesson-card">
+        <h3>📊 Part 4：评测结果对比表</h3>
+        <p class="desc">
+          把不同工具的评测结果放到一张表里，一眼就能看出 <b>哪个更强</b>！
+        </p>
+        <table class="eval-table">
+          <thead>
+            <tr>
+              <th>任务</th>
+              <th>🐻 文心一言</th>
+              <th>🌐 通义千问</th>
+              <th>📄 Kimi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="task-cell">解释黑洞</td>
+              <td class="rating">⭐⭐⭐⭐</td>
+              <td class="rating">⭐⭐⭐⭐⭐</td>
+              <td class="rating">⭐⭐⭐⭐</td>
+            </tr>
+            <tr>
+              <td class="task-cell">写一首诗</td>
+              <td class="rating">⭐⭐⭐</td>
+              <td class="rating">⭐⭐⭐⭐</td>
+              <td class="rating">⭐⭐⭐⭐⭐</td>
+            </tr>
+            <tr>
+              <td class="task-cell">数学题</td>
+              <td class="rating">⭐⭐⭐⭐</td>
+              <td class="rating">⭐⭐⭐⭐⭐</td>
+              <td class="rating">⭐⭐⭐</td>
+            </tr>
+            <tr>
+              <td class="task-cell">编故事</td>
+              <td class="rating">⭐⭐⭐⭐</td>
+              <td class="rating">⭐⭐⭐⭐</td>
+              <td class="rating">⭐⭐⭐⭐⭐</td>
+            </tr>
+            <tr style="background:var(--gold-bg);">
+              <td class="task-cell" style="font-weight:700;">🏆 总分</td>
+              <td style="font-weight:700;">15⭐</td>
+              <td style="font-weight:700;">18⭐</td>
+              <td style="font-weight:700;">16⭐</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="desc" style="background:var(--paper2);border-radius:10px;padding:10px 14px;border:1px solid var(--rule);">
+          <b>🤔 思考：</b>没有"万能"的AI工具！不同工具各有所长。
+          通义千问适合查知识，Kimi适合创意内容，
+          我们要根据 <b>任务类型</b> 选择最合适的工具。
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 5：创造 - 我的AI使用护照 -->
+    <div class="slide" data-slide="4">
+      <div class="lesson-card">
+        <h3>🛂 Part 5：制作"我的AI使用护照"</h3>
+        <p class="desc">
+          把你的评测结果整理成一本 <b>"AI使用护照"</b>，
+          记录你用过哪些AI、它们擅长什么、你最喜欢的用法！
+        </p>
+        <div class="passport-section">
+          <div class="pp-title">🛂 我的AI使用护照</div>
+          <div class="passport-field">
+            <label>👤 姓名</label>
+            <input type="text" id="passName" placeholder="输入你的名字" />
+          </div>
+          <div class="passport-field">
+            <label>🤖 我最常用的AI工具</label>
+            <select id="passFavTool">
+              <option value="">请选择</option>
+              <option value="文心一言">🐻 文心一言</option>
+              <option value="通义千问">🌐 通义千问</option>
+              <option value="Kimi">📄 Kimi</option>
+              <option value="豆包">🫘 豆包</option>
+              <option value="ChatGPT">💬 ChatGPT</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div class="passport-field">
+            <label>🏆 它最擅长的任务</label>
+            <textarea id="passBestAt" placeholder="例：写作文、查资料、编故事、解数学题…"></textarea>
+          </div>
+          <div class="passport-field">
+            <label>💡 我的使用心得</label>
+            <textarea id="passTip" placeholder="例：问问题要说得具体一点，加上角色和要求，AI的回答会更好！"></textarea>
+          </div>
+          <div class="passport-field" style="text-align:center;margin-bottom:0;">
+            <button class="btn btn-gold" onclick="savePassport()">💾 保存护照</button>
+            <button class="btn btn-secondary" onclick="clearPassport()">🗑️ 清空</button>
+            <div id="passportStatus" style="margin-top:8px;font-size:13px;color:var(--ink3);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 6：小结 -->
+    <div class="slide" data-slide="5">
+      <div class="lesson-card">
+        <h3>🏆 闯关挑战</h3>
+        <p class="desc">检验你的收获！<span class="game-tip">⭐ 拿满分吧</span></p>
+        <div class="game-zone" id="gameSummaryQuiz"></div>
+      </div>
+    </div>
+
+    </div><!-- /slides -->
+
+    <!-- 幻灯片导航 -->
+    <div class="slide-nav">
+      <button id="btnPrev">◀ 上一页</button>
+      <div class="slide-dots" id="slideDots"></div>
+      <span class="slide-counter" id="slideCounter">1 / 6</span>
+      <button id="btnNext">下一页 ▶</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== 工具选择互动 =====
+    function selectTool(el) {
+      var items = document.querySelectorAll('.tool-item');
+      items.forEach(function(i) { i.classList.remove('selected'); });
+      el.classList.add('selected');
+      var name = el.querySelector('.ti-name').textContent;
+      var feedbacks = {
+        '文心一言': '🐻 文心一言：百度出品，中文理解能力强，适合查资料和日常问答。',
+        '通义千问': '🌐 通义千问：阿里出品，知识面广，回答比较全面细致。',
+        'Kimi': '📄 Kimi：擅长处理长文本，可以一次读很多内容，适合学习场景。',
+        '豆包': '🫘 豆包：字节跳动出品，界面友好，适合创意写作。',
+        'ChatGPT': '💬 ChatGPT：OpenAI出品，综合能力强，多语言支持好。'
+      };
+      document.getElementById('toolFeedback').textContent = '✅ 你选择了 ' + name + '！' + (feedbacks[name] || '');
+    }
+
+    // ===== 护照保存 =====
+    function savePassport() {
+      var name = document.getElementById('passName').value.trim();
+      var tool = document.getElementById('passFavTool').value;
+      var bestAt = document.getElementById('passBestAt').value.trim();
+      var tip = document.getElementById('passTip').value.trim();
+
+      if (!name) {
+        document.getElementById('passportStatus').textContent = '⚠️ 请先输入你的名字！';
+        document.getElementById('passportStatus').style.color = '#c0392b';
+        return;
+      }
+
+      var passport = { name: name, tool: tool, bestAt: bestAt, tip: tip, date: new Date().toLocaleDateString() };
+      try {
+        localStorage.setItem('t02_passport', JSON.stringify(passport));
+        document.getElementById('passportStatus').textContent = '✅ 护照已保存！' + name + '同学的AI使用护照已收入囊中！';
+        document.getElementById('passportStatus').style.color = '#27ae60';
+      } catch(e) {
+        document.getElementById('passportStatus').textContent = '⚠️ 保存失败，请重试。';
+        document.getElementById('passportStatus').style.color = '#c0392b';
+      }
+    }
+
+    function clearPassport() {
+      document.getElementById('passName').value = '';
+      document.getElementById('passFavTool').value = '';
+      document.getElementById('passBestAt').value = '';
+      document.getElementById('passTip').value = '';
+      document.getElementById('passportStatus').textContent = '🗑️ 已清空';
+      document.getElementById('passportStatus').style.color = 'var(--ink3)';
+    }
+
+    // ===== 加载已保存的护照 =====
+    function loadPassport() {
+      try {
+        var data = JSON.parse(localStorage.getItem('t02_passport'));
+        if (data) {
+          document.getElementById('passName').value = data.name || '';
+          document.getElementById('passFavTool').value = data.tool || '';
+          document.getElementById('passBestAt').value = data.bestAt || '';
+          document.getElementById('passTip').value = data.tip || '';
+          document.getElementById('passportStatus').textContent = '📂 已加载上次保存的护照（' + (data.date || '') + '）';
+          document.getElementById('passportStatus').style.color = 'var(--ink3)';
+        }
+      } catch(e) {}
+    }
+    loadPassport();
+
+    // ===== 幻灯片导航 =====
+    var slides = document.querySelectorAll('.slide');
+    var totalSlides = slides.length;
+    var currentSlide = 0;
+
+    var dotsContainer = document.getElementById('slideDots');
+    for (var i = 0; i < totalSlides; i++) {
+      var dot = document.createElement('div');
+      dot.className = 'slide-dot' + (i === 0 ? ' active' : '');
+      dot.onclick = (function(idx) { return function() { goToSlide(idx); }; })(i);
+      dotsContainer.appendChild(dot);
+    }
+
+    function goToSlide(n) {
+      slides[currentSlide].classList.remove('active');
+      dotsContainer.children[currentSlide].classList.remove('active');
+      currentSlide = n;
+      slides[currentSlide].classList.add('active');
+      dotsContainer.children[currentSlide].classList.add('active');
+      updateNavButtons();
+      document.getElementById('slideCounter').textContent = (currentSlide + 1) + ' / ' + totalSlides;
+    }
+
+    function goSlide(dir) {
+      var n = currentSlide + dir;
+      if (n >= 0 && n < totalSlides) goToSlide(n);
+    }
+
+    function updateNavButtons() {
+      document.getElementById('btnPrev').disabled = currentSlide === 0;
+      document.getElementById('btnNext').disabled = currentSlide === totalSlides - 1;
+    }
+
+    document.getElementById('btnPrev').addEventListener('click', function() { goSlide(-1); });
+    document.getElementById('btnNext').addEventListener('click', function() { goSlide(1); });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); goSlide(1); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); goSlide(-1); }
+    });
+
+    updateNavButtons();
+
+    // ===== 快速问答 =====
+    Game.quickQuiz('gameSummaryQuiz', [
+      {q:'评测AI工具时应该用怎样的任务测试不同工具？', options:['不同的任务','同样的任务','随便选'], answer:1, feedback:'对！用同样的任务才能公平比较', wrongFeedback:'用同样的任务去测试不同的AI工具，结果才公平'},
+      {q:'以下哪项不是评测AI工具的5个标准之一？', options:['准确性','价格','创造性'], answer:1, feedback:'正确！价格不是评测标准', wrongFeedback:'评测标准包括准确性、速度、创造性、清晰度、综合体验'},
+      {q:'选择AI工具时应该怎么做？', options:['只用一个工具','根据任务选择合适的工具','选最贵的'], answer:1, feedback:'正确！要根据任务类型选择合适的工具', wrongFeedback:'没有万能工具，要根据任务需要选择最合适的'},
+      {q:'"AI使用护照"用来做什么？', options:['记录个人信息','记录AI工具使用经验','没有用'], answer:1, feedback:'对！用来记录你的AI工具使用心得', wrongFeedback:'AI使用护照用来记录你用过的AI工具和心得'},
+    ]);
+  </script>
+  <script src="../../js/courses-data.js"></script>
+  <button class="ai-assist-btn" id="btnAI" title="AI 课程助手">🤖</button>
+<div class="ai-panel hidden" id="aiPanel">
+    <div class="ai-panel-header"><span>🤖 AI 课程助手</span><button class="ai-close" id="btnAIClose">✕</button></div>
+    <div class="ai-messages"><div class="ai-msg ai-msg-bot"><div class="ai-msg-content">👋 你好！我是这门课程的 AI 助手，关于这门课的任何问题都可以问我哦！</div></div></div>
+    <div class="ai-input-row"><input type="text" id="aiInput" placeholder="输入你的问题..." /><button id="btnAISend">发送</button></div>
+</div>
+<script>
+(function(){var b=document.getElementById('btnAI'),p=document.getElementById('aiPanel'),c=document.getElementById('btnAIClose');if(b)b.addEventListener('click',function(){p.classList.toggle('hidden');});if(c)c.addEventListener('click',function(){p.classList.add('hidden');});})();
+</script>
+</body>
+</html>

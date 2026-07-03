@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>第3课：AI学霸养成 - AI应用</title>
+  <link href="https://fonts.googleapis.cn/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/lesson.css" />
+  <script src="../../js/games.js"></script>
+  <style>
+    /* L3 特有样式 */
+
+    .plan-table {
+      width: 100%; border-collapse: collapse;
+      margin: 12px 0; font-size: 14px;
+    }
+    .plan-table th, .plan-table td {
+      padding: 8px 12px; border: 1px solid var(--rule);
+      text-align: left;
+    }
+    .plan-table th {
+      background: var(--gold-bg); color: var(--gold2);
+      font-weight: 700; font-size: 13px;
+    }
+    .plan-table td { background: var(--paper); }
+    .plan-table .time-col { font-weight: 700; color: var(--ink); width: 80px; }
+    .plan-table .activity-col { color: var(--ink2); }
+
+    .multi-explain {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+      margin: 12px 0;
+    }
+    .explain-card {
+      background: var(--paper2); border-radius: 12px;
+      padding: 16px; border: 1px solid var(--rule);
+    }
+    .explain-card .e-type {
+      font-size: 12px; font-weight: 600;
+      padding: 2px 10px; border-radius: 20px;
+      background: var(--gold-bg); color: var(--gold2);
+      display: inline-block; margin-bottom: 6px;
+    }
+    .explain-card .e-title {
+      font-weight: 700; color: var(--ink); font-size: 15px;
+      margin-bottom: 6px;
+    }
+    .explain-card .e-content {
+      font-size: 13px; color: var(--ink2); line-height: 1.7;
+    }
+
+    .study-plan-form {
+      background: var(--paper2); border-radius: 14px;
+      padding: 18px; border: 1px solid var(--rule);
+      margin: 12px 0;
+    }
+    .study-plan-form .sp-row {
+      display: flex; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 12px; align-items: center;
+    }
+    .study-plan-form .sp-row label {
+      font-weight: 600; color: var(--ink); font-size: 14px;
+      min-width: 80px;
+    }
+    .study-plan-form .sp-row input,
+    .study-plan-form .sp-row select,
+    .study-plan-form .sp-row textarea {
+      flex: 1; padding: 8px 12px; border-radius: 10px;
+      border: 1px solid var(--rule); font-size: 14px;
+      font-family: var(--font-sans); background: var(--paper);
+      outline: none; min-width: 120px;
+    }
+    .study-plan-form .sp-row input:focus,
+    .study-plan-form .sp-row select:focus,
+    .study-plan-form .sp-row textarea:focus {
+      border-color: var(--gold);
+    }
+    .study-plan-form .sp-row textarea { min-height: 60px; }
+
+    .comic-layout {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+      margin: 12px 0;
+    }
+    .comic-panel {
+      background: var(--paper2); border-radius: 12px;
+      padding: 14px; border: 1px solid var(--rule);
+      text-align: center;
+    }
+    .comic-panel .cp-num {
+      font-family: var(--font-el);
+      font-size: 12px; font-weight: 700;
+      color: var(--gold2); background: var(--gold-bg);
+      padding: 2px 10px; border-radius: 20px;
+      display: inline-block; margin-bottom: 6px;
+    }
+    .comic-panel .cp-img {
+      font-size: 48px; display: block; margin: 6px 0;
+    }
+    .comic-panel .cp-text {
+      font-size: 13px; color: var(--ink2); line-height: 1.5;
+    }
+
+    .game-levels {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    .game-level {
+      flex: 1; min-width: 140px;
+      background: var(--paper2); border-radius: 12px;
+      padding: 14px; border: 1px solid var(--rule);
+      text-align: center;
+    }
+    .game-level .gl-icon { font-size: 28px; display: block; margin-bottom: 4px; }
+    .game-level .gl-name { font-weight: 700; color: var(--ink); font-size: 15px; }
+    .game-level .gl-desc { font-size: 13px; color: var(--ink3); margin-top: 4px; }
+
+    @media (max-width: 600px) {
+      .multi-explain { grid-template-columns: 1fr; }
+      .comic-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .plan-table td, .plan-table th { padding: 8px; font-size: 12px; }
+      .study-plan-form .sp-row { flex-direction: column; }
+      .study-plan-form .sp-row input,
+      .study-plan-form .sp-row select { width: 100%; }
+    }
+    @media (max-width: 380px) {
+      .plan-table { font-size: 11px; }
+      .plan-table td, .plan-table th { padding: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="lesson-top">
+      <a href="../../course-detail.html?id=2" class="back-link">← 返回课程</a>
+      <span class="badge">T02 · 第3课</span>
+      <div class="title">📖 AI学霸养成</div>
+      <a href="index.html" class="btn btn-primary" style="text-decoration:none;font-size:13px;padding:6px 16px;margin-left:auto;">🎮 打开互动游戏</a>
+      <div class="goal">🎯 掌握AI高效学习方法，学会用AI制定学习计划和多元学习策略，提升学习效率</div>
+    </div>
+
+    <div id="slides">
+
+    <!-- Slide 1：热身 - AI帮你学习 -->
+    <div class="slide active" data-slide="0">
+      <div class="lesson-card">
+        <h3>🤔 Part 1：AI能帮我们学习吗？</h3>
+        <p class="desc">
+          你遇到过这些情况吗？
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;">
+          <div style="background:var(--paper2);border-radius:12px;padding:14px;border:1px solid var(--rule);text-align:center;">
+            <div style="font-size:32px;margin-bottom:4px;">📚</div>
+            <div style="font-size:14px;color:var(--ink2);">"知识点好难，怎么都记不住…"</div>
+          </div>
+          <div style="background:var(--paper2);border-radius:12px;padding:14px;border:1px solid var(--rule);text-align:center;">
+            <div style="font-size:32px;margin-bottom:4px;">📋</div>
+            <div style="font-size:14px;color:var(--ink2);">"不知道周末该怎么安排学习时间…"</div>
+          </div>
+          <div style="background:var(--paper2);border-radius:12px;padding:14px;border:1px solid var(--rule);text-align:center;">
+            <div style="font-size:32px;margin-bottom:4px;">🤷</div>
+            <div style="font-size:14px;color:var(--ink2);">"老师讲的没听懂，又不敢问…"</div>
+          </div>
+          <div style="background:var(--paper2);border-radius:12px;padding:14px;border:1px solid var(--rule);text-align:center;">
+            <div style="font-size:32px;margin-bottom:4px;">😴</div>
+            <div style="font-size:14px;color:var(--ink2);">"学习好无聊，提不起兴趣…"</div>
+          </div>
+        </div>
+        <p class="desc">
+          💡 <b>AI可以帮你解决这些问题！</b>
+          今天我们就学习如何用AI制定学习计划、用有趣的方式理解难懂的知识点！
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 2：新知识 - 用AI制定学习计划 -->
+    <div class="slide" data-slide="1">
+      <div class="lesson-card">
+        <h3>📅 Part 2：AI帮你制定学习计划</h3>
+        <p class="desc">
+          用结构化提示词让AI帮你制定一份 <b>周末学习计划表</b>。
+          关键是要告诉AI：
+        </p>
+        <div class="think-steps">
+          <div class="think-step">
+            <span class="step-icon">🎯</span>
+            <div class="step-title">目标是什么</div>
+            <div class="step-desc">想提高哪科？想完成什么任务？</div>
+          </div>
+          <div class="think-step">
+            <span class="step-icon">⏰</span>
+            <div class="step-title">可用时间</div>
+            <div class="step-desc">周末有多少时间可以学习？</div>
+          </div>
+          <div class="think-step">
+            <span class="step-icon">📊</span>
+            <div class="step-title">学习习惯</div>
+            <div class="step-desc">注意力时长？喜欢在什么时间学？</div>
+          </div>
+          <div class="think-step">
+            <span class="step-icon">🔄</span>
+            <div class="step-title">评估可行性</div>
+            <div class="step-desc">计划是否合理？会不会太满？</div>
+          </div>
+        </div>
+        <div class="desc" style="background:var(--gold-bg);border-radius:10px;padding:10px 14px;border:1px solid var(--gold-bd);margin-top:8px;">
+          <b>💡 提示词示例：</b>"你是一名学习规划师，帮我制定一份周六的学习计划。
+          我需要复习数学和语文，每天可以学2小时，注意力集中时间约25分钟。
+          请每25分钟安排一个5分钟休息，用有趣的方式呈现计划。"
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3：实践 - 生成并评估 -->
+    <div class="slide" data-slide="2">
+      <div class="lesson-card">
+        <h3>✏️ Part 3：动手试试 — 制定你的学习计划</h3>
+        <p class="desc">
+          用下面的工具，输入你的信息，生成一份 <b>定制学习计划</b>！
+        </p>
+        <div class="study-plan-form">
+          <div class="sp-row">
+            <label>📚 科目</label>
+            <input type="text" id="spSubject" placeholder="例：数学、语文、英语…" value="数学和语文" />
+          </div>
+          <div class="sp-row">
+            <label>⏰ 可用时间</label>
+            <select id="spTime">
+              <option value="1小时">1小时</option>
+              <option value="2小时" selected>2小时</option>
+              <option value="3小时">3小时</option>
+              <option value="半天">半天</option>
+            </select>
+          </div>
+          <div class="sp-row">
+            <label>🎯 学习目标</label>
+            <textarea id="spGoal" placeholder="例：复习乘法口诀，背诵古诗2首">复习乘法口诀，背诵2首古诗</textarea>
+          </div>
+          <div class="sp-row">
+            <label>💡 特别要求</label>
+            <textarea id="spReq" placeholder="例：每25分钟休息5分钟，要有趣">每25分钟休息5分钟，穿插游戏环节</textarea>
+          </div>
+          <div style="text-align:center;">
+            <button class="btn btn-gold" onclick="generatePlan()">📋 生成学习计划</button>
+            <button class="btn btn-secondary" onclick="clearPlan()">🗑️ 清空</button>
+          </div>
+        </div>
+        <div id="planResult" style="display:none;">
+          <p class="desc" style="font-weight:700;color:var(--ink);">📋 AI为你生成的学习计划：</p>
+          <table class="plan-table" id="planTable">
+            <thead>
+              <tr><th>时间</th><th>活动</th><th>时长</th></tr>
+            </thead>
+            <tbody id="planBody"></tbody>
+          </table>
+          <div id="planFeedback" class="desc" style="background:var(--paper2);border-radius:10px;padding:10px 14px;border:1px solid var(--rule);margin-top:8px;">
+            <b>🤔 评估一下：</b>这份计划合理吗？会不会太满？有什么可以改进的地方？
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4：多元学习 - 难懂知识多种解释 -->
+    <div class="slide" data-slide="3">
+      <div class="lesson-card">
+        <h3>🎨 Part 4：让AI用多种方式解释难懂的知识点</h3>
+        <p class="desc">
+          同一个知识点，让AI用 <b>不同的方式</b> 来解释，
+          总有一种方式适合你！
+        </p>
+        <p class="desc" style="font-weight:700;color:var(--ink);font-size:15px;">
+          📝 示例知识点：<span style="color:var(--gold2);">"分数"是什么？</span>
+        </p>
+        <div class="multi-explain">
+          <div class="explain-card">
+            <span class="e-type">📖 比喻式</span>
+            <div class="e-title">🍕 披萨切块</div>
+            <div class="e-content">
+              想象你有一个披萨，把它切成4块，你吃了1块——你就吃了 <b>1/4</b> 个披萨。
+              分数就是把一个整体平均分成几份，取其中的几份。
+            </div>
+          </div>
+          <div class="explain-card">
+            <span class="e-type">📖 故事式</span>
+            <div class="e-title">🧁 分蛋糕的故事</div>
+            <div class="e-content">
+              小明的生日蛋糕要分给8个朋友，每个朋友得到蛋糕的 <b>1/8</b>。
+              如果小明吃得比朋友多，他吃了 <b>2/8</b>（也就是1/4）。
+            </div>
+          </div>
+          <div class="explain-card">
+            <span class="e-type">📖 图示式</span>
+            <div class="e-title">📊 图形看分数</div>
+            <div class="e-content">
+              画一个长方形，分成5格，涂红3格——涂色部分就是 <b>3/5</b>。
+              分数 = 涂色的份数 ÷ 总份数
+            </div>
+          </div>
+          <div class="explain-card">
+            <span class="e-type">📖 生活式</span>
+            <div class="e-title">💰 零花钱的分数</div>
+            <div class="e-content">
+              妈妈给了你20元零花钱，你花了15元，花了全部的 <b>15/20 = 3/4</b>。
+              分数就是"你拥有的 ÷ 全部"。
+            </div>
+          </div>
+        </div>
+        <p class="desc">
+          💡 <b>方法：</b>下次遇到难懂的知识，让AI用"比喻、故事、图示、生活例子"
+          四种方式解释，总有一种能让你豁然开朗！
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 5：创造 - 改编成闯关游戏/漫画 -->
+    <div class="slide" data-slide="4">
+      <div class="lesson-card">
+        <h3>🎮 Part 5：把知识点改成闯关游戏和漫画</h3>
+        <p class="desc">
+          把枯燥的知识点变成 <b>闯关游戏</b> 或 <b>漫画脚本</b>，
+          学习变得超有趣！
+        </p>
+        <p class="desc" style="font-weight:700;color:var(--ink);font-size:15px;">
+          🎯 知识点：<span style="color:var(--gold2);">水的三态变化（固态、液态、气态）</span>
+        </p>
+        <div style="font-weight:700;color:var(--ink);margin:10px 0 6px;">🎮 闯关游戏设计：</div>
+        <div class="game-levels">
+          <div class="game-level" style="border-color:#a8d8a8;">
+            <span class="gl-icon">🧊</span>
+            <span class="gl-name">第1关：冰之领地</span>
+            <span class="gl-desc">温度降到0°C以下，水变成冰（固态）</span>
+          </div>
+          <div class="game-level" style="border-color:#a8c8e8;">
+            <span class="gl-icon">💧</span>
+            <span class="gl-name">第2关：水之王国</span>
+            <span class="gl-desc">温度在0°C~100°C，水是液态</span>
+          </div>
+          <div class="game-level" style="border-color:#e8d8a8;">
+            <span class="gl-icon">♨️</span>
+            <span class="gl-name">第3关：蒸汽之巅</span>
+            <span class="gl-desc">温度达到100°C，水变成水蒸气（气态）</span>
+          </div>
+        </div>
+        <div style="font-weight:700;color:var(--ink);margin:14px 0 6px;">📝 漫画脚本示例：</div>
+        <div class="comic-layout">
+          <div class="comic-panel">
+            <span class="cp-num">第1格</span>
+            <span class="cp-img">🧊</span>
+            <span class="cp-text">小水滴冷得发抖，"好冷啊！" 它缩成一团，变成了冰。</span>
+          </div>
+          <div class="comic-panel">
+            <span class="cp-num">第2格</span>
+            <span class="cp-img">☀️</span>
+            <span class="cp-text">太阳出来了，冰慢慢融化，"哇，我又能动了！" 小水滴开心地流起来。</span>
+          </div>
+          <div class="comic-panel">
+            <span class="cp-num">第3格</span>
+            <span class="cp-img">♨️</span>
+            <span class="cp-text">水烧开了，小水滴变成了水蒸气，飞上天空，"我会飞啦！"</span>
+          </div>
+        </div>
+        <p class="desc">
+          💡 <b>任务：</b>选一个你不擅长的知识点，
+          用结构化提示词让AI帮你改编成 <b>闯关游戏</b> 或 <b>漫画脚本</b>！
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 6：小结 -->
+    <div class="slide" data-slide="5">
+      <div class="lesson-card">
+        <h3>🏆 闯关挑战</h3>
+        <p class="desc">检验你的收获！<span class="game-tip">⭐ 拿满分吧</span></p>
+        <div class="game-zone" id="gameSummaryQuiz"></div>
+      </div>
+    </div>
+
+    </div><!-- /slides -->
+
+    <!-- 幻灯片导航 -->
+    <div class="slide-nav">
+      <button id="btnPrev">◀ 上一页</button>
+      <div class="slide-dots" id="slideDots"></div>
+      <span class="slide-counter" id="slideCounter">1 / 6</span>
+      <button id="btnNext">下一页 ▶</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== 学习计划生成器 =====
+    function generatePlan() {
+      var subject = document.getElementById('spSubject').value.trim();
+      var time = document.getElementById('spTime').value;
+      var goal = document.getElementById('spGoal').value.trim();
+      var req = document.getElementById('spReq').value.trim();
+
+      if (!subject || !goal) {
+        alert('请填写科目和学习目标！');
+        return;
+      }
+
+      // 生成模拟的学习计划
+      var planData = generatePlanData(subject, time, goal, req);
+      renderPlan(planData);
+      document.getElementById('planResult').style.display = 'block';
+    }
+
+    function generatePlanData(subject, time, goal, req) {
+      var plans = [];
+      var hasBreak = req.indexOf('休息') !== -1 || req.indexOf('25分钟') !== -1;
+
+      if (time === '1小时') {
+        plans = [
+          { time: '9:00 - 9:25', activity: '🔍 ' + subject + ' — ' + goal.split('，')[0] || goal, duration: '25分钟' },
+          { time: '9:25 - 9:30', activity: '☕ 休息一下，站起来活动', duration: '5分钟' },
+          { time: '9:30 - 9:55', activity: '📝 ' + subject + ' — ' + (goal.split('，')[1] || '复习巩固'), duration: '25分钟' },
+          { time: '9:55 - 10:00', activity: '✅ 总结今天学到的内容', duration: '5分钟' },
+        ];
+      } else if (time === '3小时') {
+        plans = [
+          { time: '9:00 - 9:25', activity: '🔍 第一科：' + subject.split('和')[0] + ' — 概念学习', duration: '25分钟' },
+          { time: '9:25 - 9:30', activity: '☕ 休息 + 喝水', duration: '5分钟' },
+          { time: '9:30 - 9:55', activity: '📝 第一科：练习题', duration: '25分钟' },
+          { time: '9:55 - 10:00', activity: '🧘 休息', duration: '5分钟' },
+          { time: '10:00 - 10:25', activity: '📖 第二科：' + (subject.includes('和') ? subject.split('和')[1] : subject) + ' — 知识点梳理', duration: '25分钟' },
+          { time: '10:25 - 10:30', activity: '☕ 休息', duration: '5分钟' },
+          { time: '10:30 - 10:55', activity: '🎯 综合练习 + 错题回顾', duration: '25分钟' },
+          { time: '10:55 - 11:00', activity: '🌟 今日总结 + 奖励自己', duration: '5分钟' },
+        ];
+      } else { // 2小时
+        plans = [
+          { time: '9:00 - 9:25', activity: '🔍 ' + subject + ' — ' + (goal.split('，')[0] || '知识学习'), duration: '25分钟' },
+          { time: '9:25 - 9:30', activity: '☕ 休息一下', duration: '5分钟' },
+          { time: '9:30 - 9:55', activity: '📝 做练习 — ' + (goal.split('，')[1] || '巩固练习'), duration: '25分钟' },
+          { time: '9:55 - 10:00', activity: '🧘 休息', duration: '5分钟' },
+          { time: '10:00 - 10:25', activity: '🎮 趣味学习 — 用游戏方式复习', duration: '25分钟' },
+          { time: '10:25 - 10:30', activity: '✅ 总结 + 标记不懂的地方', duration: '5分钟' },
+        ];
+      }
+
+      if (time === '半天') {
+        plans = [
+          { time: '9:00 - 9:25', activity: '🔍 ' + subject + ' — 新知识学习', duration: '25分钟' },
+          { time: '9:25 - 9:30', activity: '☕ 休息', duration: '5分钟' },
+          { time: '9:30 - 9:55', activity: '📝 练习巩固', duration: '25分钟' },
+          { time: '9:55 - 10:10', activity: '🎮 课间游戏时间', duration: '15分钟' },
+          { time: '10:10 - 10:35', activity: '📖 拓展阅读 — 与' + subject + '相关', duration: '25分钟' },
+          { time: '10:35 - 10:40', activity: '☕ 休息', duration: '5分钟' },
+          { time: '10:40 - 11:05', activity: '🎯 综合测试 — 看看学会多少', duration: '25分钟' },
+          { time: '11:05 - 11:30', activity: '🔄 复习错题 + 明日计划', duration: '25分钟' },
+        ];
+      }
+
+      return plans;
+    }
+
+    function renderPlan(plans) {
+      var tbody = document.getElementById('planBody');
+      tbody.innerHTML = '';
+      for (var i = 0; i < plans.length; i++) {
+        var row = document.createElement('tr');
+        row.innerHTML = '<td class="time-col">' + plans[i].time + '</td>' +
+          '<td class="activity-col">' + plans[i].activity + '</td>' +
+          '<td>' + plans[i].duration + '</td>';
+        tbody.appendChild(row);
+      }
+    }
+
+    function clearPlan() {
+      document.getElementById('planResult').style.display = 'none';
+    }
+
+    // ===== 幻灯片导航 =====
+    var slides = document.querySelectorAll('.slide');
+    var totalSlides = slides.length;
+    var currentSlide = 0;
+
+    var dotsContainer = document.getElementById('slideDots');
+    for (var i = 0; i < totalSlides; i++) {
+      var dot = document.createElement('div');
+      dot.className = 'slide-dot' + (i === 0 ? ' active' : '');
+      dot.onclick = (function(idx) { return function() { goToSlide(idx); }; })(i);
+      dotsContainer.appendChild(dot);
+    }
+
+    function goToSlide(n) {
+      slides[currentSlide].classList.remove('active');
+      dotsContainer.children[currentSlide].classList.remove('active');
+      currentSlide = n;
+      slides[currentSlide].classList.add('active');
+      dotsContainer.children[currentSlide].classList.add('active');
+      updateNavButtons();
+      document.getElementById('slideCounter').textContent = (currentSlide + 1) + ' / ' + totalSlides;
+    }
+
+    function goSlide(dir) {
+      var n = currentSlide + dir;
+      if (n >= 0 && n < totalSlides) goToSlide(n);
+    }
+
+    function updateNavButtons() {
+      document.getElementById('btnPrev').disabled = currentSlide === 0;
+      document.getElementById('btnNext').disabled = currentSlide === totalSlides - 1;
+    }
+
+    document.getElementById('btnPrev').addEventListener('click', function() { goSlide(-1); });
+    document.getElementById('btnNext').addEventListener('click', function() { goSlide(1); });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); goSlide(1); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); goSlide(-1); }
+    });
+
+    updateNavButtons();
+
+    // ===== 快速问答 =====
+    Game.quickQuiz('gameSummaryQuiz', [
+      {q:'制定学习计划时要告诉AI哪些信息？', options:['目标和时间就够了','目标、时间、习惯、特殊要求','什么都不用说'], answer:1, feedback:'正确！要告诉AI目标、时间、习惯和特殊要求', wrongFeedback:'制定学习计划需要提供目标、时间、习惯和特殊要求'},
+      {q:'AI可以用几种方式解释难懂的知识点？', options:['只有1种','2种','多种（比喻、故事、图示等）'], answer:2, feedback:'对！AI可以用多种方式解释知识点', wrongFeedback:'AI可以用比喻、故事、图示、生活例子等多种方式解释'},
+      {q:'把知识点改编成闯关游戏有什么好处？', options:['让学习更有趣','浪费时间','没有用'], answer:0, feedback:'正确！让学习变得更有趣', wrongFeedback:'改编成游戏可以让学习更有趣、更容易记住'},
+      {q:'评估学习计划时需要考虑什么？', options:['是否合理','会不会太满','以上都是'], answer:2, feedback:'正确！两方面都要考虑', wrongFeedback:'既要考虑计划是否合理，也要考虑会不会太满'},
+    ]);
+  </script>
+  <script src="../../js/courses-data.js"></script>
+  <button class="ai-assist-btn" id="btnAI" title="AI 课程助手">🤖</button>
+<div class="ai-panel hidden" id="aiPanel">
+    <div class="ai-panel-header"><span>🤖 AI 课程助手</span><button class="ai-close" id="btnAIClose">✕</button></div>
+    <div class="ai-messages"><div class="ai-msg ai-msg-bot"><div class="ai-msg-content">👋 你好！我是这门课程的 AI 助手，关于这门课的任何问题都可以问我哦！</div></div></div>
+    <div class="ai-input-row"><input type="text" id="aiInput" placeholder="输入你的问题..." /><button id="btnAISend">发送</button></div>
+</div>
+<script>
+(function(){var b=document.getElementById('btnAI'),p=document.getElementById('aiPanel'),c=document.getElementById('btnAIClose');if(b)b.addEventListener('click',function(){p.classList.toggle('hidden');});if(c)c.addEventListener('click',function(){p.classList.add('hidden');});})();
+</script>
+</body>
+</html>
